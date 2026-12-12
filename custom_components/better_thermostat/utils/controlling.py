@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple
 from homeassistant.components.climate.const import (
     ATTR_MAX_TEMP,
     ATTR_MIN_TEMP,
+    HVACAction,
     HVACMode,
 )
 from homeassistant.const import (
@@ -91,6 +92,7 @@ from custom_components.better_thermostat.utils.const import (
     CONF_CHILD_LOCK,
     CONF_HOMEMATICIP,
     CONF_NO_OFF_SYSTEM_MODE,
+    CONF_SETPOINT_HOLD,
     VALVE_CALIBRATION_MODES,
     VALVE_HOLD_OPENING_PERCENT,
     CalibrationMode,
@@ -142,6 +144,11 @@ from custom_components.better_thermostat.utils.retry import (
     device_call_deadline,
 )
 from custom_components.better_thermostat.utils.scheduler import request_control_cycle
+from custom_components.better_thermostat.utils.setpoint_hold import (
+    WRITE as SETPOINT_HOLD_WRITE,
+    HoldVerdict,
+    setpoint_hold_verdict,
+)
 from custom_components.better_thermostat.utils.snapshot import build_snapshot
 from custom_components.better_thermostat.utils.stored_values import finite_or_none
 from custom_components.better_thermostat.utils.watcher import (
@@ -3401,9 +3408,26 @@ async def control_trv(
                     _follow_unapplied_setpoint(
                         self, entity_id, _trv, _temperature, _current_set_temperatures
                     )
+                    # A TRV with the setpoint hold on leaves a change that is
+                    # only noise unwritten (utils/setpoint_hold.py).
+                    _hold = _setpoint_hold_verdict(
+                        self, entity_id, _temperature, _safety_relevant_setpoint
+                    )
+                    if _hold.hold:
+                        _LOGGER.debug(
+                            "better_thermostat %s: setpoint hold keeps %s on %s "
+                            "instead of %s (%s)",
+                            self.device_name,
+                            entity_id,
+                            trv.commanded_setpoint,
+                            _temperature,
+                            _hold.reason,
+                        )
+                        if _hold.retry_in > 0:
+                            _schedule_budget_retry(self, entity_id, _hold.retry_in)
                     # Everything but a safety-relevant write waits for the
                     # next slot and converges via the scheduled retry.
-                    if _consume_budget(
+                    elif _consume_budget(
                         self, entity_id, "setpoint", bypass=_safety_relevant_setpoint
                     ):
                         if _current_set_temperatures:
@@ -3418,6 +3442,9 @@ async def control_trv(
                         )
                         trv.commanded_setpoint = _temperature
                         trv.remember_setpoint_written(_temperature)
+                        _record_setpoint_hold_write(
+                            self, trv, old, _temperature, _safety_relevant_setpoint
+                        )
                         try:
                             _tvr_has_quirk = await override_set_temperature(
                                 self, entity_id, _temperature
@@ -3476,6 +3503,45 @@ async def control_trv(
     finally:
         if _suppression_owned:
             self.real_trvs[entity_id].ignore_trv_states = False
+
+
+def _setpoint_hold_verdict(
+    self: BetterThermostat, entity_id: str, temperature: float, safety_relevant: bool
+) -> HoldVerdict:
+    """Ask the setpoint hold whether this TRV's setpoint change goes out.
+
+    A TRV without the hold, and a safety-relevant write, always write.
+    """
+    trv = self.real_trvs[entity_id]
+    if safety_relevant or not advanced_flag(trv.advanced, CONF_SETPOINT_HOLD):
+        return SETPOINT_HOLD_WRITE
+    last_write = trv.last_write_monotonic.get("setpoint")
+    return setpoint_hold_verdict(
+        commanded=trv.commanded_setpoint,
+        wanted=temperature,
+        heating=self.attr_hvac_action == HVACAction.HEATING,
+        heating_at_last_write=trv.hold_heating_at_write,
+        last_direction=trv.hold_last_direction,
+        forced=trv.hold_after_safety_write
+        or _user_changed_since_write(self, trv, "setpoint"),
+        seconds_since_write=(
+            None if last_write is None else self.clock.monotonic() - last_write
+        ),
+    )
+
+
+def _record_setpoint_hold_write(
+    self: BetterThermostat,
+    trv: Trv,
+    previous: float | None,
+    written: float,
+    safety_relevant: bool,
+) -> None:
+    """Note what the setpoint hold compares the next change with."""
+    trv.hold_heating_at_write = self.attr_hvac_action == HVACAction.HEATING
+    trv.hold_after_safety_write = safety_relevant
+    if previous is not None and written != previous:
+        trv.hold_last_direction = 1 if written > previous else -1
 
 
 def _setpoint_held_within_step(

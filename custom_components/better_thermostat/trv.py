@@ -378,6 +378,12 @@ class Trv:
     # channel's write cannot starve another channel's slot. A channel never
     # written to has no entry.
     last_write_monotonic: dict[WriteChannel, float] = field(default_factory=dict)
+    # Setpoint hold (``utils/setpoint_hold.py``): whether the room was heating
+    # at the last setpoint write, the direction that write moved the setpoint
+    # in (+1, -1, 0 for none), and whether it was a safety-relevant one.
+    hold_heating_at_write: bool | None = None
+    hold_last_direction: int = 0
+    hold_after_safety_write: bool = False
     # The follow-up control cycle for a budget-deferred write; None when no
     # retry is scheduled.
     budget_retry: BudgetRetry | None = None

@@ -66,6 +66,7 @@ from .const import (
     CONF_OUTDOOR_SENSOR,
     CONF_PRESETS,
     CONF_PROTECT_OVERHEATING,
+    CONF_SETPOINT_HOLD,
     CONF_TARGET_TEMP_MAX,
     CONF_TARGET_TEMP_MIN,
     CONF_TARGET_TEMP_STEP,
@@ -105,6 +106,7 @@ TrvAdvanced = TypedDict(  # noqa: UP013
         "child_lock": bool,
         "homematicip": bool,
         "keep_sensor_selection": bool,
+        "setpoint_hold": bool,
         "balance_mode": StoredChoice,
     },
     total=False,
@@ -189,6 +191,7 @@ type _FlagKey = Literal[
     "child_lock",
     "homematicip",
     "keep_sensor_selection",
+    "setpoint_hold",
 ]
 
 _TEXT_KEYS: Final[tuple[_TextKey, ...]] = (
@@ -227,6 +230,7 @@ _FLAG_KEYS: Final[tuple[_FlagKey, ...]] = (
     CONF_CHILD_LOCK,
     CONF_HOMEMATICIP,
     CONF_KEEP_SENSOR_SELECTION,
+    CONF_SETPOINT_HOLD,
 )
 
 
