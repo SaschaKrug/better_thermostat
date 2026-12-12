@@ -72,6 +72,7 @@ from .utils.const import (
     CONF_OUTDOOR_SENSOR,
     CONF_PRESETS,
     CONF_PROTECT_OVERHEATING,
+    CONF_SETPOINT_HOLD,
     CONF_TARGET_TEMP_MAX,
     CONF_TARGET_TEMP_MIN,
     CONF_TARGET_TEMP_STEP,
@@ -320,6 +321,7 @@ _AdvancedDraft = TypedDict(  # noqa: UP013
         "child_lock": bool,
         "homematicip": bool,
         "keep_sensor_selection": bool,
+        "setpoint_hold": bool,
     },
 )
 
@@ -514,6 +516,7 @@ def _stored_advanced(draft: _AdvancedDraft) -> TrvAdvanced:
     stored[CONF_CHILD_LOCK] = draft[CONF_CHILD_LOCK]
     stored[CONF_HOMEMATICIP] = draft[CONF_HOMEMATICIP]
     stored[CONF_KEEP_SENSOR_SELECTION] = draft[CONF_KEEP_SENSOR_SELECTION]
+    stored[CONF_SETPOINT_HOLD] = draft[CONF_SETPOINT_HOLD]
     return stored
 
 
@@ -814,6 +817,9 @@ def _build_advanced_fields(
             default=get_bool(CONF_KEEP_SENSOR_SELECTION, False),
         )
     ] = bool
+    ordered[
+        vol.Optional(CONF_SETPOINT_HOLD, default=get_bool(CONF_SETPOINT_HOLD, False))
+    ] = bool
 
     return ordered
 
@@ -843,6 +849,7 @@ def _normalize_advanced_submission(
         CONF_KEEP_SENSOR_SELECTION: _as_bool(
             data.get(CONF_KEEP_SENSOR_SELECTION), False
         ),
+        CONF_SETPOINT_HOLD: _as_bool(data.get(CONF_SETPOINT_HOLD), False),
     }
     if CONF_MPC_V2_PLANT_PRESET in data:
         normalized[CONF_MPC_V2_PLANT_PRESET] = _submitted_choice(

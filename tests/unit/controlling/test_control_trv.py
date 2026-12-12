@@ -20,7 +20,7 @@ import inspect
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
-from homeassistant.components.climate.const import PRESET_BOOST, HVACMode
+from homeassistant.components.climate.const import PRESET_BOOST, HVACAction, HVACMode
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfTemperature
 from homeassistant.core import State
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -46,6 +46,7 @@ from custom_components.better_thermostat.model_fixes import TRVZB, ZWA021
 from custom_components.better_thermostat.trv import UnreadReport
 from custom_components.better_thermostat.utils.const import (
     CONF_HOMEMATICIP,
+    CONF_SETPOINT_HOLD,
     CalibrationMode,
     CalibrationOutput,
 )
@@ -64,6 +65,9 @@ from custom_components.better_thermostat.utils.controlling import (
     control_trv,
 )
 from custom_components.better_thermostat.utils.helpers import resolve_inbound_setpoint
+from custom_components.better_thermostat.utils.setpoint_hold import (
+    SETPOINT_HOLD_INTERVAL_S,
+)
 from custom_components.better_thermostat.utils.watcher import get_device_errors
 from tests import stub_adapter
 from tests.factories import (
@@ -5972,3 +5976,144 @@ class TestUnappliedSetpointRun:
         mock_self.devices_errors = ["climate.other"]
 
         assert get_device_errors(mock_self) == ["climate.other", self.HEAD]
+
+
+# ---------------------------------------------------------------------------
+# Setpoint hold
+# ---------------------------------------------------------------------------
+
+
+class TestSetpointHold:
+    """A TRV with the setpoint hold on is written only when it matters."""
+
+    TRV = "climate.held"
+
+    @pytest.fixture(autouse=True)
+    def _close_unrun_retries(self):
+        self._retries = []
+        yield
+        for coro, _name, _task in self._retries:
+            coro.close()
+
+    def _room(self, *, hold=True, action=HVACAction.IDLE):
+        trv = _paced_trv(self.TRV, homematicip=False)
+        trv.advanced[CONF_SETPOINT_HOLD] = hold
+        mock_self = _make_mock_self(
+            trv_state=HVACMode.HEAT,
+            trv_attrs={"temperature": 20.0},
+            real_trvs={self.TRV: trv},
+        )
+        self._states = {self.TRV: State(self.TRV, HVACMode.HEAT, {"temperature": 20.0})}
+        mock_self.hass.states.get.side_effect = self._states.get
+        created = self._retries
+
+        def _capture(coro, name=None, **kwargs):
+            task = Mock()
+            if (name or "").startswith("bt_budget_retry_"):
+                created.append((coro, name, task))
+            else:
+                coro.close()
+            return task
+
+        mock_self.task_manager = Mock(create_task=Mock(side_effect=_capture))
+        mock_self.last_user_change_monotonic = None
+        mock_self.attr_hvac_action = action
+        return mock_self
+
+    async def _cycle(self, mock_self, target, written):
+        async def _record(_self, entity_id, value):
+            written.append(value)
+            self._states[entity_id] = State(
+                entity_id, HVACMode.HEAT, {"temperature": value}
+            )
+
+        with (
+            patch(_PATCHES["convert_outbound_states"]) as mock_convert,
+            patch(
+                _PATCHES["override_set_temperature"], autospec=True, return_value=False
+            ),
+            patch(_PATCHES["set_temperature"], autospec=True, side_effect=_record),
+            patch(
+                _PATCHES["override_set_hvac_mode"], autospec=True, return_value=False
+            ),
+            patch(_PATCHES["set_hvac_mode"], autospec=True),
+            # The test sets the room's heating action itself.
+            patch(
+                "custom_components.better_thermostat.utils.controlling."
+                "advance_hvac_action"
+            ),
+            patch("asyncio.sleep", new=AsyncMock()),
+        ):
+            mock_convert.return_value = {
+                "temperature": target,
+                "system_mode": HVACMode.HEAT,
+            }
+            await control_trv(mock_self, self.TRV)
+
+    def _retry_names(self):
+        return [name for _coro, name, task in self._retries if not task.cancel.called]
+
+    @pytest.mark.asyncio
+    async def test_while_not_heating_a_rise_is_held_and_a_fall_written(self):
+        mock_self = self._room()
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)  # first write goes out
+        mock_self.clock.advance(SETPOINT_HOLD_INTERVAL_S + 1)
+        await self._cycle(mock_self, 24.0, written)  # noise upwards: held
+        await self._cycle(mock_self, 22.0, written)  # lower: written
+        assert written == [23.0, 22.0]
+        assert self._retry_names() == []
+        assert mock_self.real_trvs[self.TRV].commanded_setpoint == 22.0
+
+    @pytest.mark.asyncio
+    async def test_a_fall_inside_the_interval_is_deferred_not_dropped(self):
+        mock_self = self._room()
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)
+        mock_self.clock.advance(60.0)
+        await self._cycle(mock_self, 22.0, written)
+        assert written == [23.0]
+        assert self._retry_names() == [f"bt_budget_retry_{self.TRV}"]
+
+    @pytest.mark.asyncio
+    async def test_the_switch_to_heating_goes_out_at_once(self):
+        mock_self = self._room()
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)
+        mock_self.clock.advance(60.0)
+        mock_self.attr_hvac_action = HVACAction.HEATING
+        await self._cycle(mock_self, 26.0, written)
+        assert written == [23.0, 26.0]
+
+    @pytest.mark.asyncio
+    async def test_a_user_change_goes_out_at_once(self):
+        mock_self = self._room()
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)
+        mock_self.clock.advance(60.0)
+        mock_self.last_user_change_monotonic = mock_self.clock.monotonic()
+        await self._cycle(mock_self, 25.0, written)
+        assert written == [23.0, 25.0]
+
+    @pytest.mark.asyncio
+    async def test_while_heating_a_small_reversal_is_held(self):
+        mock_self = self._room(action=HVACAction.HEATING)
+        written: list[float] = []
+        await self._cycle(mock_self, 25.0, written)
+        mock_self.clock.advance(SETPOINT_HOLD_INTERVAL_S + 1)
+        await self._cycle(mock_self, 26.0, written)  # up: same direction as 20 -> 25
+        mock_self.clock.advance(SETPOINT_HOLD_INTERVAL_S + 1)
+        await self._cycle(mock_self, 25.0, written)  # back down by 1 K: held
+        await self._cycle(mock_self, 24.0, written)  # 2 K below: written
+        assert written == [25.0, 26.0, 24.0]
+
+    @pytest.mark.asyncio
+    async def test_without_the_hold_every_change_goes_out(self):
+        mock_self = self._room(hold=False)
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)
+        mock_self.clock.advance(MIN_WRITE_INTERVAL_S + 1)
+        await self._cycle(mock_self, 24.0, written)
+        mock_self.clock.advance(MIN_WRITE_INTERVAL_S + 1)
+        await self._cycle(mock_self, 23.0, written)
+        assert written == [23.0, 24.0, 23.0]

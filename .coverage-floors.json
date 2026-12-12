@@ -116,6 +116,7 @@
   "custom_components/better_thermostat/utils/restore.py": 96.0,
   "custom_components/better_thermostat/utils/retry.py": 100.0,
   "custom_components/better_thermostat/utils/scheduler.py": 100.0,
+  "custom_components/better_thermostat/utils/setpoint_hold.py": 100.0,
   "custom_components/better_thermostat/utils/snapshot.py": 100.0,
   "custom_components/better_thermostat/utils/state_manager.py": 97.6,
   "custom_components/better_thermostat/utils/stored_state.py": 100.0,
