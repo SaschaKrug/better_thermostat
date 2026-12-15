@@ -169,10 +169,11 @@ Chooses one of the **8 control algorithms**—see **[Calibration types & algorit
 
 #### `Hold the setpoint while the change is noise` *(Default: `Off`)*
 - **What it does:** With **`Target Temperature Based`** calibration the TRV setpoint is recomputed from the room temperature and the TRV's own reading. Both move in small steps, so the rounded setpoint often flips between two neighbouring values while the room does not change, and every flip is a write. With this option on, such changes are not written:
-  - **While the room is not heating**, only a lower setpoint is written. A higher one is held: the setpoint the TRV already has keeps its valve at least as closed.
+  - **While the room is not heating**, only a lower setpoint is written. A higher one is held: the setpoint the TRV already has keeps its valve at least as closed. This also applies to the first change after a restart. A setpoint lowered again while the room stays idle is written **1 K** lower than needed, so the next small step needs no write.
+  - **After airing**, a lower setpoint waits up to **5 minutes** while the room is idle. If the room starts heating in that time, only the heating setpoint is written.
   - **While the room is heating**, the setpoint follows the controller in the direction it last moved and reverses only once the new value is at least **2 K** away from the one the TRV has.
   - Writes the hold lets through keep at least **15 minutes** apart; a write inside that time is deferred, not dropped.
-- **Never held:** the first write, a change of the target temperature or mode, the switch between heating and not heating, and safety-relevant writes (frost protection, an open window or door, a room switched off).
+- **Never held:** a first write that lowers the setpoint or heats, a change of the target temperature or mode, the switch between heating and not heating, and safety-relevant writes (frost protection, an open window or door, a room switched off).
 - **When to turn it on:** for TRVs that wake their display or radio for every write, such as the **Eve Thermo**, and for battery-powered TRVs in general. The room may swing a little more within the tolerance, because small corrections are left to the TRV's own controller.
 
 ---

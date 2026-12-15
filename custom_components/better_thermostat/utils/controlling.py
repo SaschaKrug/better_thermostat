@@ -2812,6 +2812,8 @@ async def control_trv(
                 _stamp_heartbeat(self)
                 return True
 
+            _track_setpoint_hold_airing(self, entity_id, trv_desired)
+
             # See get_current_set_temperatures() docstring for why we accept a
             # match on either the single-setpoint or range-low attribute.
             _current_set_temperatures = get_current_set_temperatures(
@@ -3433,6 +3435,9 @@ async def control_trv(
                         if _current_set_temperatures:
                             trv.unapplied_setpoint_writes += 1
                         old = trv.commanded_setpoint
+                        _temperature = _with_setpoint_hold_margin(
+                            self, entity_id, snapshot, _temperature, _hold
+                        )
                         _LOGGER.debug(
                             "better_thermostat %s: TO TRV set_temperature: %s from: %s to: %s",
                             self.device_name,
@@ -3516,8 +3521,18 @@ def _setpoint_hold_verdict(
     if safety_relevant or not advanced_flag(trv.advanced, CONF_SETPOINT_HOLD):
         return SETPOINT_HOLD_WRITE
     last_write = trv.last_write_monotonic.get("setpoint")
+    commanded = trv.commanded_setpoint
+    if (
+        trv.hold_heating_at_write is None
+        and commanded is not None
+        and trv.min_temp is not None
+        and commanded <= trv.min_temp
+    ):
+        # Found at its minimum after a restart: parked, not idling. It gets
+        # the room's setpoint back like any first write.
+        commanded = None
     return setpoint_hold_verdict(
-        commanded=trv.commanded_setpoint,
+        commanded=commanded,
         wanted=temperature,
         heating=self.attr_hvac_action == HVACAction.HEATING,
         heating_at_last_write=trv.hold_heating_at_write,
@@ -3527,7 +3542,49 @@ def _setpoint_hold_verdict(
         seconds_since_write=(
             None if last_write is None else self.clock.monotonic() - last_write
         ),
+        seconds_since_airing=(
+            None
+            if trv.hold_aired_monotonic is None
+            else self.clock.monotonic() - trv.hold_aired_monotonic
+        ),
     )
+
+
+def _track_setpoint_hold_airing(
+    self: BetterThermostat, entity_id: str, desired: TrvDesired
+) -> None:
+    """Note when a window or door that blocked this TRV has closed."""
+    trv = self.real_trvs[entity_id]
+    airing = desired.suppression in (Suppression.WINDOW, Suppression.DOOR)
+    if trv.hold_airing and not airing:
+        trv.hold_aired_monotonic = self.clock.monotonic()
+    trv.hold_airing = airing
+
+
+def _with_setpoint_hold_margin(
+    self: BetterThermostat,
+    entity_id: str,
+    snapshot: WorldSnapshot,
+    temperature: float,
+    verdict: HoldVerdict,
+) -> float:
+    """Return the setpoint with the hold's margin taken off.
+
+    The margin never takes the setpoint to the TRV's minimum: a TRV there can
+    count as switched off.
+    """
+    if verdict.lower_by <= 0:
+        return temperature
+    lowered = _through_safety_hull(
+        snapshot, entity_id, setpoint=temperature - verdict.lower_by
+    ).setpoint
+    if lowered is None:
+        return temperature
+    lowered = setpoint_on_device_grid(self, entity_id, lowered)
+    minimum = self.real_trvs[entity_id].min_temp
+    if minimum is not None and lowered <= minimum:
+        return temperature
+    return min(temperature, lowered)
 
 
 def _record_setpoint_hold_write(

@@ -31,6 +31,7 @@ from custom_components.better_thermostat.adapters import delegate, generic
 from custom_components.better_thermostat.climate import _refresh_trv_model
 from custom_components.better_thermostat.core.clock import FakeClock
 from custom_components.better_thermostat.core.decide import running_kernel_state
+from custom_components.better_thermostat.core.desired import Suppression, TrvDesired
 from custom_components.better_thermostat.core.fsm.control_mode import (
     ControlMode,
     ControlModeState,
@@ -59,6 +60,7 @@ from custom_components.better_thermostat.utils.controlling import (
     _mode_switched_during_cycle,
     _schedule_budget_retry,
     _setpoint_turned_during_cycle,
+    _track_setpoint_hold_airing,
     check_calibration,
     check_target_temperature,
     compute_control_cycle,
@@ -66,6 +68,7 @@ from custom_components.better_thermostat.utils.controlling import (
 )
 from custom_components.better_thermostat.utils.helpers import resolve_inbound_setpoint
 from custom_components.better_thermostat.utils.setpoint_hold import (
+    SETPOINT_HOLD_AIRING_S,
     SETPOINT_HOLD_INTERVAL_S,
 )
 from custom_components.better_thermostat.utils.watcher import get_device_errors
@@ -5998,6 +6001,9 @@ class TestSetpointHold:
     def _room(self, *, hold=True, action=HVACAction.IDLE):
         trv = _paced_trv(self.TRV, homematicip=False)
         trv.advanced[CONF_SETPOINT_HOLD] = hold
+        # No setpoint known yet, so the first write goes out. The tests for a
+        # restart set the one the TRV reported.
+        trv.commanded_setpoint = None
         mock_self = _make_mock_self(
             trv_state=HVACMode.HEAT,
             trv_attrs={"temperature": 20.0},
@@ -6061,9 +6067,79 @@ class TestSetpointHold:
         mock_self.clock.advance(SETPOINT_HOLD_INTERVAL_S + 1)
         await self._cycle(mock_self, 24.0, written)  # noise upwards: held
         await self._cycle(mock_self, 22.0, written)  # lower: written
-        assert written == [23.0, 22.0]
+        # 22 asked for, written with the idle margin of 1 K.
+        assert written == [23.0, 21.0]
         assert self._retry_names() == []
-        assert mock_self.real_trvs[self.TRV].commanded_setpoint == 22.0
+        assert mock_self.real_trvs[self.TRV].commanded_setpoint == 21.0
+
+    @pytest.mark.asyncio
+    async def test_the_margin_swallows_the_next_step_down(self):
+        mock_self = self._room()
+        written: list[float] = []
+        for target in (23.0, 22.0, 21.0):
+            await self._cycle(mock_self, target, written)
+            mock_self.clock.advance(SETPOINT_HOLD_INTERVAL_S + 1)
+        assert written == [23.0, 21.0]
+
+    @pytest.mark.asyncio
+    async def test_the_margin_stays_off_the_trv_minimum(self):
+        """A TRV at its minimum can count as switched off."""
+        mock_self = self._room()
+        mock_self.real_trvs[self.TRV].min_temp = 21.0
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)
+        mock_self.clock.advance(SETPOINT_HOLD_INTERVAL_S + 1)
+        await self._cycle(mock_self, 22.0, written)
+        assert written == [23.0, 22.0]
+
+    @pytest.mark.asyncio
+    async def test_after_a_restart_an_idle_rise_is_held(self):
+        mock_self = self._room()
+        mock_self.real_trvs[self.TRV].commanded_setpoint = 20.0
+        written: list[float] = []
+        await self._cycle(mock_self, 21.0, written)
+        assert written == []
+        mock_self.attr_hvac_action = HVACAction.HEATING
+        await self._cycle(mock_self, 26.0, written)
+        assert written == [26.0]
+
+    @pytest.mark.asyncio
+    async def test_a_trv_parked_at_its_minimum_before_a_restart_is_raised(self):
+        mock_self = self._room()
+        trv = mock_self.real_trvs[self.TRV]
+        trv.min_temp = 20.0
+        trv.commanded_setpoint = 20.0
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)
+        assert written == [23.0]
+
+    @pytest.mark.parametrize("heats", [True, False])
+    @pytest.mark.asyncio
+    async def test_after_an_airing_only_one_setpoint_goes_out(self, heats):
+        """The idle value waits; heating that starts meanwhile replaces it."""
+        mock_self = self._room()
+        trv = mock_self.real_trvs[self.TRV]
+        written: list[float] = []
+        await self._cycle(mock_self, 23.0, written)
+        mock_self.clock.advance(SETPOINT_HOLD_INTERVAL_S + 1)
+        for suppression in (Suppression.DOOR, None):
+            _track_setpoint_hold_airing(
+                mock_self,
+                self.TRV,
+                TrvDesired(entity_id=self.TRV, suppression=suppression),
+            )
+        await self._cycle(mock_self, 20.0, written)
+        assert written == [23.0]
+        assert trv.commanded_setpoint == 23.0
+        if heats:
+            mock_self.clock.advance(60.0)
+            mock_self.attr_hvac_action = HVACAction.HEATING
+            await self._cycle(mock_self, 29.0, written)
+            assert written == [23.0, 29.0]
+        else:
+            mock_self.clock.advance(SETPOINT_HOLD_AIRING_S + 1)
+            await self._cycle(mock_self, 20.0, written)
+            assert written == [23.0, 19.0]
 
     @pytest.mark.asyncio
     async def test_a_fall_inside_the_interval_is_deferred_not_dropped(self):

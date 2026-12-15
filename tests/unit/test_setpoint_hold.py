@@ -3,9 +3,11 @@
 import pytest
 
 from custom_components.better_thermostat.utils.setpoint_hold import (
+    SETPOINT_HOLD_AIRING_S,
     SETPOINT_HOLD_INTERVAL_S,
     SETPOINT_HOLD_REVERSAL_K,
     WRITE,
+    WRITE_WITH_MARGIN,
     setpoint_hold_verdict,
 )
 
@@ -33,8 +35,47 @@ def test_a_rise_while_not_heating_is_held_without_a_retry():
     assert verdict.retry_in == 0.0
 
 
-def test_a_fall_while_not_heating_is_written():
-    assert _verdict(wanted=22.0) == WRITE
+def test_a_fall_while_not_heating_is_written_with_a_margin():
+    """The next small step down then finds the TRV there already."""
+    assert _verdict(wanted=22.0) == WRITE_WITH_MARGIN
+    assert WRITE_WITH_MARGIN.lower_by > 0
+
+
+def test_the_fall_that_ends_heating_is_written_as_asked():
+    """The margin is for a room that was idle before."""
+    assert _verdict(wanted=22.0, heating_at_last_write=True) == WRITE
+
+
+def test_a_rise_after_a_restart_is_held_while_not_heating():
+    """The setpoint the TRV reported keeps its valve at least as closed."""
+    verdict = _verdict(heating_at_last_write=None, seconds_since_write=None)
+    assert verdict.hold
+    assert verdict.retry_in == 0.0
+
+
+@pytest.mark.parametrize("overrides", [{"wanted": 22.0}, {"heating": True}])
+def test_every_other_first_write_after_a_restart_goes_out(overrides):
+    assert (
+        _verdict(heating_at_last_write=None, seconds_since_write=None, **overrides)
+        == WRITE
+    )
+
+
+def test_a_fall_right_after_an_airing_waits_for_the_room_to_settle():
+    verdict = _verdict(wanted=22.0, seconds_since_airing=60.0)
+    assert verdict.hold
+    assert verdict.retry_in == pytest.approx(SETPOINT_HOLD_AIRING_S - 60.0)
+
+
+def test_the_wait_after_an_airing_ends():
+    assert (
+        _verdict(wanted=22.0, seconds_since_airing=SETPOINT_HOLD_AIRING_S)
+        == WRITE_WITH_MARGIN
+    )
+
+
+def test_heating_that_starts_right_after_an_airing_goes_out_at_once():
+    assert _verdict(heating=True, wanted=28.0, seconds_since_airing=1.0) == WRITE
 
 
 def test_a_fall_while_not_heating_waits_for_the_interval():
@@ -71,7 +112,7 @@ def test_a_heating_setpoint_reverses_only_past_the_threshold(
         {"forced": True},
         {"commanded": None},
         {"heating": True},  # switch from not heating to heating
-        {"heating_at_last_write": None},
+        {"heating_at_last_write": None, "heating": True},  # first write
     ],
 )
 def test_nothing_is_held_when_the_write_matters(overrides):
