@@ -384,6 +384,10 @@ class Trv:
     hold_heating_at_write: bool | None = None
     hold_last_direction: int = 0
     hold_after_safety_write: bool = False
+    # Whether an open window or door blocks this TRV, and the monotonic time
+    # the last such block ended; None when there was none.
+    hold_airing: bool = False
+    hold_aired_monotonic: float | None = None
     # The follow-up control cycle for a budget-deferred write; None when no
     # retry is scheduled.
     budget_retry: BudgetRetry | None = None
