@@ -1261,9 +1261,14 @@ _PASSIVE_TRAITS = ModeTraits()
 MODE_TRAITS: Final[Mapping[CalibrationMode, ModeTraits]] = MappingProxyType(
     {
         # Pure offset from external sensor vs TRV temperature; no
-        # controller, no tolerance/overheating heuristics.
+        # controller, no tolerance band or delay. The TRV regulates on
+        # the offset alone, and near a warm radiator it can hold the valve
+        # partly open after the room reached its target, so the idle
+        # overheating hook stays available when the TRV opts in.
         CalibrationMode.DEFAULT: ModeTraits(
-            uses_tolerance_band=False, skip_post_adjustments=True
+            uses_tolerance_band=False,
+            skip_post_adjustments=True,
+            keeps_overheating_protection=True,
         ),
         CalibrationMode.MPC_CALIBRATION: ModeTraits(
             balance=BALANCE_STRATEGIES[CalibrationMode.MPC_CALIBRATION],
@@ -1486,7 +1491,7 @@ def calculate_calibration_local(self: BetterThermostat, entity_id: str) -> float
 
     _new_trv_calibration = fix_local_calibration(self, entity_id, _new_trv_calibration)
 
-    if not _skip_post_adjustments:
+    if not _skip_post_adjustments or traits.keeps_overheating_protection:
         _overheating_protection = advanced_flag(
             self.real_trvs[entity_id].advanced, CONF_PROTECT_OVERHEATING
         )
@@ -1739,7 +1744,7 @@ def calculate_calibration_setpoint(
         self, entity_id, _calibrated_setpoint
     )
 
-    if not _skip_post_adjustments:
+    if not _skip_post_adjustments or traits.keeps_overheating_protection:
         _overheating_protection = advanced_flag(
             self.real_trvs[entity_id].advanced, CONF_PROTECT_OVERHEATING
         )

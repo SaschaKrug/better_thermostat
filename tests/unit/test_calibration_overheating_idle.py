@@ -204,3 +204,78 @@ def test_idle_at_the_target_logs_no_overheating_term(caplog):
         )
 
     assert "overheating protection" not in caplog.text
+
+
+# ---------------------------------------------------------------------------
+# DEFAULT (external sensor offset only) keeps the idle hook
+# ---------------------------------------------------------------------------
+# A bedroom TRV sits on the radiator and reads about 26 °C while the room
+# holds its 20 °C target. The offset setpoint stays a step below that reading,
+# which some TRVs answer with a valve held 15-40 % open for hours, so the room
+# creeps past target + tolerance. The hook pushes the setpoint further down.
+
+
+def _default_bt(**kwargs):
+    return build_bt(
+        calibration_mode=CalibrationMode.DEFAULT,
+        heat_target_temperature=20.0,
+        trv_temperature=26.0,
+        tolerance=0.3,
+        step=0.5,
+        **kwargs,
+    )
+
+
+def test_default_idle_past_the_line_lowers_the_setpoint():
+    """Room 20.35 °C, 0.05 K past 20.3: 25.65 - 0.4 rounds down to 25.0 °C."""
+    result = calculate_calibration_setpoint(
+        _default_bt(room_temperature=20.35), ENTITY_ID
+    )
+
+    assert result == pytest.approx(25.0)
+
+
+def test_default_idle_past_the_line_without_the_option_keeps_the_offset_setpoint():
+    """The same room with protection off: 25.65 rounds down to 25.5 °C."""
+    result = calculate_calibration_setpoint(
+        _default_bt(room_temperature=20.35, protect_overheating=False), ENTITY_ID
+    )
+
+    assert result == pytest.approx(25.5)
+
+
+def test_default_idle_below_the_line_keeps_the_offset_setpoint():
+    """Room 20.2 °C sits under 20.3: 25.8 rounds down to 25.5 °C either way."""
+    result = calculate_calibration_setpoint(
+        _default_bt(room_temperature=20.2), ENTITY_ID
+    )
+
+    assert result == pytest.approx(25.5)
+
+
+def test_default_heating_is_left_alone():
+    """The hook belongs to idle: a heating thermostat keeps the offset setpoint."""
+    bt = _default_bt(room_temperature=20.35)
+    bt.hvac_action = HVACAction.HEATING
+    bt.attr_hvac_action = HVACAction.HEATING
+
+    result = calculate_calibration_setpoint(bt, ENTITY_ID)
+
+    # 25.65 rounds up while heating.
+    assert result == pytest.approx(26.0)
+
+
+def test_default_idle_past_the_line_raises_the_local_offset():
+    """Room 20.35 °C, TRV 26 °C: -5.65 + 0.4 rounds up to -5.0 K."""
+    result = calculate_calibration_local(_default_bt(room_temperature=20.35), ENTITY_ID)
+
+    assert result == pytest.approx(-5.0)
+
+
+def test_default_idle_past_the_line_without_the_option_keeps_the_local_offset():
+    """Protection off: -5.65 rounds up to -5.5 K."""
+    result = calculate_calibration_local(
+        _default_bt(room_temperature=20.35, protect_overheating=False), ENTITY_ID
+    )
+
+    assert result == pytest.approx(-5.5)

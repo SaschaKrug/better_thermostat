@@ -119,12 +119,19 @@ class ModeTraits:
     branches. ``adjust`` receives the channel value, the current
     skip-post flag, and a :class:`ChannelAdjustment`, and returns both
     updated.
+
+    ``keeps_overheating_protection`` lets a mode that skips the post
+    adjustments still run the idle overheating hook when the TRV's
+    ``protect_overheating`` option is on. The hook only ever closes the
+    valve, so a mode that leaves the regulation to the TRV can use it
+    without taking on the tolerance delay.
     """
 
     balance: BalanceStrategy | None = None
     uses_tolerance_band: bool = True
     skip_post_adjustments: bool = False
     tolerance_delay: bool = True
+    keeps_overheating_protection: bool = False
     adjust: ChannelAdjust | None = None
 
 
