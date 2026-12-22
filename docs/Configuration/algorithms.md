@@ -65,15 +65,16 @@ Without a built-in control, the valve entity has to accept writes. Where the dev
 
 - **What it sends:** Writes a calibration offset (for example **`-4.0 °C`**, plus any boost/throttling from the active algorithm) to the TRV's `number.<trv>_local_temperature_calibration` entity while keeping the TRV's target display at **`21.0 °C`**. The TRV now believes its `23.0 °C` pipe reading is `19.0 °C` and opens its valve.
 - **What it brings:** The physical display on the radiator continues to show your real `21.0 °C` room target instead of shifted numbers.
-- **Automatic external sensor mirroring:** On TRVs with a dedicated external-sensor register—such as **Sonoff `TRVZB`**, **Sonoff `TRV-ZBT` (Gen2)**, and **Aqara `SRTS-A01`**—Better Thermostat also mirrors your room sensor's live temperature straight into the TRV automatically ([Room temperature written to the TRV](/working-devices/compatibility/#room-temperature-written-to-the-trv)).
+- **Automatic external sensor mirroring:** On TRVs with a dedicated external-sensor register—such as **Sonoff `TRVZB`**, **Sonoff `TRV-ZBT` (Gen2)**, and **Aqara `SRTS-A01`**—Better Thermostat also mirrors your room sensor's live temperature straight into the TRV automatically ([Room temperature written to the TRV](../working-devices/compatibility.md#room-temperature-written-to-the-trv)).
 
-:::caution[Watch out for narrow hardware offset limits!]
-Many TRVs clamp their local offset in firmware (for example `±2.5 °C` on Saswell `SEA801`/`SEA802`, `±5.0 °C` on Eurotronic Spirit, `-6.0 °C` on several Tuya models, or `-12.7 °C` on Sonoff TRVZB).
-
-**What goes wrong:** If your radiator sits behind a curtain, sofa, or cover where trapped air reaches `27 °C` while the room is `19 °C` (`8 °C` difference), a TRV capped at `-5.0 °C` can only correct `27 °C` down to `22 °C`. It still thinks the room is warmer than `21 °C` and **stops heating while your room stays cold!**
-
-**The fix:** Switch `Calibration type` from `Offset Based` to **`Target Temperature Based`** (or **`Direct Valve Based`** if available).
-:::
+> [!WARNING]
+> **Watch out for narrow hardware offset limits!**
+>
+> Many TRVs clamp their local offset in firmware (for example `±2.5 °C` on Saswell `SEA801`/`SEA802`, `±5.0 °C` on Eurotronic Spirit, `-6.0 °C` on several Tuya models, or `-12.7 °C` on Sonoff TRVZB).
+>
+> **What goes wrong:** If your radiator sits behind a curtain, sofa, or cover where trapped air reaches `27 °C` while the room is `19 °C` (`8 °C` difference), a TRV capped at `-5.0 °C` can only correct `27 °C` down to `22 °C`. It still thinks the room is warmer than `21 °C` and **stops heating while your room stays cold!**
+>
+> **The fix:** Switch `Calibration type` from `Offset Based` to **`Target Temperature Based`** (or **`Direct Valve Based`** if available).
 
 ### 3. `Target Temperature Based` *(Always available for setpoint-capable TRVs)*
 
@@ -81,9 +82,10 @@ Many TRVs clamp their local offset in firmware (for example `±2.5 °C` on Saswe
 - **What it brings:** Works reliably with Home Assistant `climate` entities that expose either a single target temperature or a target temperature range (including ZHA, tado°, HomematicIP without offset entities, and radiators hidden behind curtains or furniture because it is not restricted by narrow `±2.5–5 °C` offset caps).
 - **What you'll notice on the TRV screen:** Seeing **`26 °C` or `30 °C`** on the radiator's physical display while heating is **completely normal and expected**. Better Thermostat is temporarily pulling the valve open and will throttle it back down before your room exceeds `21.0 °C`.
 
-:::tip[How 0–100 % algorithms work on Offset Based and Target Temperature Based TRVs]
-Even without `Direct Valve Based`, algorithms like `(AI) Time Based`, `TPI`, and `PID` still compute a `0–100 %` valve demand. For `TPI`, `PID`, and the MPC modes on either calibration type, and for `(AI) Time Based` on `Target Temperature Based`, Better Thermostat translates `0 %` into a setpoint/offset at the TRV's current temperature (closing the valve) and `100 %` toward the TRV's maximum setpoint (opening the valve), giving you smooth proportional modulation on ordinary TRVs. `(AI) Time Based` on `Offset Based` uses its own legacy offset formula instead: the new offset is the current offset minus `(TRV minimum local calibration + TRV reading) × valve fraction` ([Virtual hydraulic balancing](/deep-explanations/hydraulic-balance/)).
-:::
+> [!TIP]
+> **How 0–100 % algorithms work on Offset Based and Target Temperature Based TRVs**
+>
+> Even without `Direct Valve Based`, algorithms like `(AI) Time Based`, `TPI`, and `PID` still compute a `0–100 %` valve demand. For `TPI`, `PID`, and the MPC modes on either calibration type, and for `(AI) Time Based` on `Target Temperature Based`, Better Thermostat translates `0 %` into a setpoint/offset at the TRV's current temperature (closing the valve) and `100 %` toward the TRV's maximum setpoint (opening the valve), giving you smooth proportional modulation on ordinary TRVs. `(AI) Time Based` on `Offset Based` uses its own legacy offset formula instead: the new offset is the current offset minus `(TRV minimum local calibration + TRV reading) × valve fraction` ([Virtual hydraulic balancing](../deep-explanations/hydraulic-balance.md)).
 
 ---
 
@@ -109,7 +111,7 @@ Qualitative ratings below reflect the single-TRV `balanced` profile of Better Th
 - **Using a `Direct Valve Based` TRV (Sonoff TRVZB, Shelly BLU TRV, Spirit) and want cutting-edge predictive control?** Try **`(AI) MPC v2 (QP + Kalman, experimental)`** (or **`PID Controller`** if your room gets sudden sun/cooking heat and has a fast `0.1 °C` sensor).
 - **Cold, leaky room takes forever to warm up?** Pick **`Aggressive`** (with `Overheating protection?` turned **On**).
 
-Still unsure? Run the **[Interactive Configurator](/setup/configurator/)** for a tailored room profile.
+Still unsure? See **[Recommended settings](../optimal-settings/recommended-settings.md)** for profiles by room type.
 
 ---
 
@@ -133,7 +135,7 @@ Still unsure? Run the **[Interactive Configurator](/setup/configurator/)** for a
 
 - **What `Overheating protection?` adds here (non-valve channels only):** On `Offset Based` and `Target Temperature Based` channels of `(AI) Time Based`, `Aggressive` and `External Sensor Offset Only`, once the room reaches target and goes `idle`, if residual radiator heat pushes the room past `target + tolerance`, Better Thermostat multiplies that excess by **`8×`** in the closing direction (e.g. `0.2 °C` past the band pushes the offset/setpoint by `1.6 °C` toward closed) to help stubborn valves close. *(When `(AI) Time Based` runs on `Direct Valve Based`, or when using direct controller modes like `TPI`, `PID`, or `MPC v2`, the `8×` post-adjustment does not apply because the valve closes to `0 %` directly.)*
 - **Tips & maintenance:**
-  - Turn on the **`Pause Learning`** switch while a wood stove/fireplace burns or while your boiler stops radiator flow for domestic hot water ([Pausing learning](/setup/pause-learning/)).
+  - Turn on the **`Pause Learning`** switch while a wood stove/fireplace burns or while your boiler stops radiator flow for domestic hot water ([Pausing learning](../setup/pause-learning.md)).
   - If you relocate your room sensor, bleed a previously air-locked radiator, or change your boiler's flow temperature, reset the learned speed via **Developer Tools → Actions → `better_thermostat.reset_heating_power`**.
 
 ---
@@ -171,7 +173,7 @@ MPC v2 is an experimental predictive controller. It estimates the room's state w
 - **Choosing `MPC v2 room size` (Screen 2):** This choice decides whether MPC v2 learns its room model from your room's data.
   - **`Auto` (Default): learns the room model.** It starts from a room time constant derived from the learned heat-loss rate (about `8 h` until a heat-loss rate is learned). Every 6 hours it tries to refit the room time constant and the heating gain to recorded heat-up and cool-down phases (re-identification), and switches to the fit only when it predicts the room clearly better than the current model. A fit needs at least 4 hours of history, at least three usable heat-up or cool-down phases and an outdoor temperature from an outdoor sensor or weather entity, so the first one usually arrives after several days. Re-identification runs for a single TRV only; a group of TRVs in one room keeps the model derived from the heat-loss rate.
   - **`Small` / `Medium` / `Large`: fixed room model, no learning.** The room time constant stays at the preset value (`Small`: about `3 h`; `Medium`: about `8 h`; `Large`: about `12 h`) for as long as the option is set. These presets switch re-identification off: Better Thermostat records no data for it, and a fit learned earlier under `Auto` is ignored until you switch back. The disturbance estimate and the controller's error integral still adapt, so the room still settles on its target; only the room model does not change. Pick a preset only when you want the room model to stay fixed.
-- **Diagnostic entities:** Enable the 4 opt-in sensors (`MPC v2 Virtual Temperature`, `MPC v2 Coupling`, `MPC v2 Disturbance`, `MPC v2 Room Time Constant`) on the device page if you want to inspect the live model ([Entities & attributes](/setup/entities/)).
+- **Diagnostic entities:** Enable the 4 opt-in sensors (`MPC v2 Virtual Temperature`, `MPC v2 Coupling`, `MPC v2 Disturbance`, `MPC v2 Room Time Constant`) on the device page if you want to inspect the live model ([Entities & attributes](../setup/entities.md)).
 - **Best for:** Rooms with **`Direct Valve Based`** TRVs (Sonoff TRVZB, Shelly BLU TRV, Eurotronic Spirit) where you want tight comfort with minimal overshoot. *(On `Offset Based` or `Target Temperature Based` TRVs, its fine 1–2 % valve adjustments get rounded by the TRV's `0.5 °C` setpoint grid—use `TPI Controller` or `(AI) Time Based` there instead.)*
 
 #### Why MPC v2 does not use the flow temperature
@@ -183,7 +185,7 @@ Internally, MPC v2 models a reference `65 °C` heat source because **what determ
 In Better Thermostat's 40-scenario thermal benchmark (`S29`, `S33`, `S39`, `S40`):
 - Feeding a lower flow temperature *without* knowing the exact physical radiator wattage caused severe under-driving and nearly **4× more daily valve travel** on heat pumps (`0.108 K` vs `0.044 K` mean error).
 - Even with a live flow-temperature sensor and matched radiator sizing, accuracy improved by just `0.016 °C`—far smaller than a room thermometer's own accuracy—while MPC v2's disturbance observer and `Auto` re-identification absorb gradual heating-curve shifts automatically.
-- If your boiler temporarily stops heating radiators altogether (for example during a 45-minute domestic hot water cycle), use the **[Pause Learning switch](/setup/pause-learning/)** so no algorithm misinterprets cold pipes as room heat loss.
+- If your boiler temporarily stops heating radiators altogether (for example during a 45-minute domestic hot water cycle), use the **[Pause Learning switch](../setup/pause-learning.md)** so no algorithm misinterprets cold pipes as room heat loss.
 
 ---
 
@@ -198,7 +200,7 @@ In Better Thermostat's 40-scenario thermal benchmark (`S29`, `S33`, `S39`, `S40`
 
 #### Auto-tuning and manual tuning
 
-When `PID Controller` is selected, Better Thermostat exposes four configuration entities on the device ([Entities & attributes](/setup/entities/)): **`PID Auto Tune`** (`switch`, **On** by default) and the **`PID Kp (Proportional)`**, **`PID Ki (Integral)`**, and **`PID Kd (Derivative)`** `number` entities.
+When `PID Controller` is selected, Better Thermostat exposes four configuration entities on the device ([Entities & attributes](../setup/entities.md)): **`PID Auto Tune`** (`switch`, **On** by default) and the **`PID Kp (Proportional)`**, **`PID Ki (Integral)`**, and **`PID Kd (Derivative)`** `number` entities.
 
 **How tuning proceeds:**
 

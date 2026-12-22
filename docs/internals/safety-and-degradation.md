@@ -21,7 +21,7 @@ bypass it, including the valve close on an OFF intent.
 
 Safety-relevant writes (OFF for an open window or absent heat demand,
 frost-floor rewrites, closing the valve) also bypass the
-[write budget](/internals/writes-and-reconciliation/): safety is never
+[write budget](writes-and-reconciliation.md): safety is never
 throttled.
 
 ## The fail-soft ladder
@@ -128,4 +128,4 @@ unreadable store, load attempts to copy the stored payload aside
 before the defaults apply. If that copy cannot be confirmed on disk,
 the defaults still apply, but saves are held back and the copy is
 retried, so the live store keeps the payload until the copy exists
-(see [Persistence](/internals/persistence/)).
+(see [Persistence](persistence.md)).

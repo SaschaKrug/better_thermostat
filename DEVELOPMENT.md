@@ -1,11 +1,6 @@
-# Contributing to Better Thermostat
+# Development
 
-:+1::tada: First off, thanks for taking the time to contribute! :tada::+1:
-
-The following is a set of guidelines for contributing to Better Thermostat. These are mostly guidelines, not rules. Use your best judgment, and feel free to propose changes to this
-document in a pull request.
-
-## Development
+## Dev container
 
 #### Requirements
 - VSCode
@@ -131,8 +126,8 @@ cycle (requests coalesce). A cycle writes only differences;
 safety-relevant writes go out immediately, everything else is spaced by
 the 30-second per-channel write budget. The full trigger and write
 model, the regions, the fail-soft ladder, and the test strategy are
-documented in depth under [docs/internals/](docs/internals/architecture.md)
-(published at better-thermostat.org under *Internals*).
+documented in depth under [docs/internals/](docs/internals/architecture.md).
+
 
 ### Where new logic goes
 
@@ -145,15 +140,16 @@ does not second-guess the kernel after `decide()` ran.
 
 Run the test suite with `uv run pytest tests/`.
 
-## How Can I Contribute?
+## Release
 
-### Which branch a pull request targets
+The version is `MAJOR.MINOR.PATCH` and stands in three places that change
+together: `custom_components/better_thermostat/manifest.json`,
+`pyproject.toml` and the `better-thermostat` entry in `uv.lock`.
 
-Open pull requests against `develop`, which is what ships as the next
-release. `1.9` is no longer supported and takes no pull requests. Never target
-`master`: it carries releases and only receives pull requests from `develop`. GitHub
-offers `master` as the default base, so change it when you open the pull
-request.
+1. Merge the change into `master`.
+2. Raise the version and push.
+3. `gh release create <version> --repo SaschaKrug/better_thermostat --target master --generate-notes`
+4. Update in HACS and restart Home Assistant.
 
 ## New Adapter
 
@@ -168,12 +164,6 @@ async def set_temperature(self, entity_id, temperature):
 ## Translations
 
 See the [translation contributor guide](custom_components/better_thermostat/translations/README.md) for the catalog format, placeholder rules, and validation command.
-
-Translations can also be edited with the [INLANG Editor](https://inlang.com/editor/github.com/KartoffelToby/better_thermostat).
-
-### Reporting Bugs
-
-You can create an issue if you have any kind of bug or error but please use the issue template.
 
 ## Closing a device- or configuration-specific bug
 
@@ -553,7 +543,7 @@ request.
 
 The tests run against the Home Assistant that `uv.lock` pins, so they cannot
 see a coming release break the integration. A nightly workflow does: it boots
-`develop` twice in each of the `stable`, `beta` and `dev` images of Home
+`master` twice in each of the `stable`, `beta` and `dev` images of Home
 Assistant, and opens an issue when a boot fails. A boot fails when Home
 Assistant does not start, logs an error or a deprecation report for the
 integration, or comes up without the target the boot before set. It needs

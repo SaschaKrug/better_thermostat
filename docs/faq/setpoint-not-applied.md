@@ -9,7 +9,7 @@ reporting a different target temperature from the one Better Thermostat
 writes to it. The issue names the TRV, the target temperature Better
 Thermostat wants and the one the TRV reports, as of the latest control cycle.
 The TRV is also listed in the thermostat's `errors` attribute, so the
-`device_error` device trigger and the [device error blueprint](/setup/automation-blueprints/) fire for it.
+`device_error` device trigger and the [device error blueprint](../setup/automation-blueprints.md) fire for it.
 
 ## When it is raised
 

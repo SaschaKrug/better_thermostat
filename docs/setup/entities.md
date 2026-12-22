@@ -19,13 +19,13 @@ The thermostat's `heating_blocked_by` attribute names what keeps Better Thermost
 
 | Value | The room is not heated because |
 | --- | --- |
-| `devices_released` | The **Release devices** switch is on, or the **Release** switch of every TRV is, and the TRVs are yours. See [Releasing the devices](/setup/releasing-devices/). |
+| `devices_released` | The **Release devices** switch is on, or the **Release** switch of every TRV is, and the TRVs are yours. See [Releasing the devices](releasing-devices.md). |
 | `startup` | Better Thermostat is starting. The thermostat is unavailable until the startup ends and shows no attributes meanwhile, so the value is listed for completeness. |
 | `valve_maintenance` | A valve maintenance run is exercising the valves. |
 | `hvac_off` | The thermostat's mode is off. |
 | `window` | A window is open and window detection is on. With a window and a door open, the window is named. |
 | `door` | A door is open and window detection is on. |
-| `no_call_for_heat` | The outdoor temperature or the weather forecast is above the *outdoor temperature when the thermostat should turn off*. See [Summer mode](/deep-explanations/summer-mode/). |
+| `no_call_for_heat` | The outdoor temperature or the weather forecast is above the *outdoor temperature when the thermostat should turn off*. See [Summer mode](../deep-explanations/summer-mode.md). |
 
 The attribute is empty (`null`) while Better Thermostat heats the room towards its target. That does not mean a valve is open: once the room is warm enough, the TRVs close on their own. The HVAC action shows whether the room is heating at the moment.
 
@@ -64,7 +64,7 @@ All numbers are in the *Configuration* section of the device page.
 
 ### Preset temperatures
 
-Every preset you enable under **Enabled Presets** gets a number that holds its temperature: **Eco**, **Away**, **Boost**, **Comfort**, **Home**, **Sleep** and **Activity**. A preset that is not enabled has no number, and disabling a preset removes its number. The value is shown in your system's temperature unit. See [Presets](/setup/presets/) for what each preset does.
+Every preset you enable under **Enabled Presets** gets a number that holds its temperature: **Eco**, **Away**, **Boost**, **Comfort**, **Home**, **Sleep** and **Activity**. A preset that is not enabled has no number, and disabling a preset removes its number. The value is shown in your system's temperature unit. See [Presets](presets.md) for what each preset does.
 
 With a cooler configured, each enabled preset has two numbers instead of one:
 
@@ -77,7 +77,7 @@ The Min number replaces the plain preset number, so a device with a cooler has *
 
 ### PID gains
 
-**PID Kp (Proportional)**, **PID Ki (Integral)** and **PID Kd (Derivative)** exist for each TRV that uses the PID Controller calibration mode. They show the gains the controller currently uses and let you set them. A value you set applies to the TRV at every target temperature. Switching the TRV to another calibration mode removes them. See [Auto-tuning and manual tuning](/calibration_algorithms/#auto-tuning-and-manual-tuning).
+**PID Kp (Proportional)**, **PID Ki (Integral)** and **PID Kd (Derivative)** exist for each TRV that uses the PID Controller calibration mode. They show the gains the controller currently uses and let you set them. A value you set applies to the TRV at every target temperature. Switching the TRV to another calibration mode removes them. See [Auto-tuning and manual tuning](../Configuration/algorithms.md#auto-tuning-and-manual-tuning).
 
 ### Valve Max Opening
 
@@ -87,19 +87,19 @@ The Min number replaces the plain preset number, so a device with a cooler has *
 
 **Outdoor Temperature Threshold** exists while an outdoor sensor or a weather entity is configured, and **Tolerance** exists for every device. They hold the *outdoor temperature when the thermostat should turn off* and the *tolerance* from the device's settings: the number and the settings show the same value, and a change in either shows in the other and takes effect at once, without restarting the device. Both are in your system's temperature unit; the tolerance is a temperature difference. The threshold is stored in whole degrees, as the settings store it, so a value between two degrees is rounded. The tolerance goes from 0 to 10 °C (18 °F).
 
-Set them from an automation to change several devices at once, for example to follow an `input_number` helper. See [Configuration](/configuration/#first-step) for what the two values do and [Summer mode](/deep-explanations/summer-mode/#changing-the-threshold) for an example.
+Set them from an automation to change several devices at once, for example to follow an `input_number` helper. See [Configuration](../Configuration/configuration.md#first-step) for what the two values do and [Summer mode](../deep-explanations/summer-mode.md#changing-the-threshold) for an example.
 
 ## Switches
 
-**Release devices** exists for every device. Turned on, it hands the room's TRVs and cooler to you: Better Thermostat writes nothing to them, takes over nothing they report and learns nothing until it is turned off, which brings them back onto the thermostat's own settings with one control cycle. It keeps its state over a restart. See [Releasing the devices](/setup/releasing-devices/).
+**Release devices** exists for every device. Turned on, it hands the room's TRVs and cooler to you: Better Thermostat writes nothing to them, takes over nothing they report and learns nothing until it is turned off, which brings them back onto the thermostat's own settings with one control cycle. It keeps its state over a restart. See [Releasing the devices](releasing-devices.md).
 
-**Release** exists for every TRV, as *Living room left Release*. Turned on, it hands that TRV alone to you: Better Thermostat writes nothing to it and takes over nothing it reports, controls the room's other TRVs and its cooler as before, and learns nothing while any TRV is released. Turned off, one control cycle brings the TRV back onto the thermostat's settings. The thermostat lists the released TRVs in its `released_trvs` attribute, and the switch keeps its state over a restart. See [Releasing a single TRV](/setup/releasing-devices/#releasing-a-single-trv).
+**Release** exists for every TRV, as *Living room left Release*. Turned on, it hands that TRV alone to you: Better Thermostat writes nothing to it and takes over nothing it reports, controls the room's other TRVs and its cooler as before, and learns nothing while any TRV is released. Turned off, one control cycle brings the TRV back onto the thermostat's settings. The thermostat lists the released TRVs in its `released_trvs` attribute, and the switch keeps its state over a restart. See [Releasing a single TRV](releasing-devices.md#releasing-a-single-trv).
 
-**Pause Learning** exists for every device. While it is on, Better Thermostat keeps regulating but learns nothing from the room: the heating power, the heat loss and the state of every calibration controller stay as they are. Turn it on from an automation while the room behaves in a way that would teach the controllers something wrong, such as a boiler heating hot water or a lit fireplace. See [Pausing learning](/setup/pause-learning/).
+**Pause Learning** exists for every device. While it is on, Better Thermostat keeps regulating but learns nothing from the room: the heating power, the heat loss and the state of every calibration controller stay as they are. Turn it on from an automation while the room behaves in a way that would teach the controllers something wrong, such as a boiler heating hot water or a lit fireplace. See [Pausing learning](pause-learning.md).
 
 **Child Lock** exists for every TRV. It turns the *Ignore all inputs on the TRV like a child lock* option on and off and, where the TRV has a child lock entity of its own, that one too. While the devices or the TRV are released it cannot be changed. Better Thermostat looks for a switch or lock on the TRV's device named for the child lock first; only when there is none does it use one whose name merely contains "lock". The switch and the startup sync of the option pick the same entity.
 
-**Window Detection** exists for every device with a window or door sensor. It is on by default, and then an open window or door turns the heating off as described in [Window sensor](/faq/window-sensor/). Turned off, the window and door sensors no longer affect the heating, and a close delay that is still running is dropped, so heating resumes at once. The thermostat shows the setting in its `window_detection` attribute, and the switch keeps its state across restarts. See [Turning window detection off](/faq/window-sensor/#turning-window-detection-off).
+**Window Detection** exists for every device with a window or door sensor. It is on by default, and then an open window or door turns the heating off as described in [Window sensor](../faq/window-sensor.md). Turned off, the window and door sensors no longer affect the heating, and a close delay that is still running is dropped, so heating resumes at once. The thermostat shows the setting in its `window_detection` attribute, and the switch keeps its state across restarts. See [Turning window detection off](../faq/window-sensor.md#turning-window-detection-off).
 
 **PID Auto Tune** exists for each TRV that uses the PID Controller calibration mode. Turned on, the controller adjusts its gains itself; turned off, the gains the TRV uses at that moment stay as they are until you set them. The switch applies to the TRV at every target temperature, including one it has never run at.
 

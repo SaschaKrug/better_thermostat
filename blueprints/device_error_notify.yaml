@@ -8,7 +8,7 @@ blueprint:
     2. Optionally sends a notification when the target temperature has been
        reached (current temperature ≥ target temperature).
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/device_error_notify.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/device_error_notify.yaml
   input:
     thermostat_device:
       name: Better Thermostat device

@@ -105,7 +105,7 @@ OPTIMAL → SENSOR_FALLBACK → HOLD. Downgrades commit after ~2 minutes of
 sustained capability loss; upgrades only after ~5 minutes of sustained
 recovery. The asymmetry is hysteresis against flapping sensors. What
 each rung does is described under
-[Safety and degradation](/internals/safety-and-degradation/).
+[Safety and degradation](safety-and-degradation.md).
 
 ## Reachability: per-TRV online/offline
 

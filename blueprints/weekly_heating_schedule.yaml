@@ -20,7 +20,7 @@ blueprint:
     use Comfort, Sleep and Eco.
 
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/weekly_heating_schedule.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/weekly_heating_schedule.yaml
 
   input:
 

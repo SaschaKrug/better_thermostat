@@ -5,7 +5,7 @@ blueprint:
     device reports a battery level below the configured threshold.
     Fires at most once per day per device to avoid notification spam.
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/battery_low_notify.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/battery_low_notify.yaml
   input:
     thermostat_device:
       name: Better Thermostat device

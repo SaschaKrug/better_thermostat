@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        line: [develop]
+        line: [master]
         tag: [stable, beta, dev]
 
     steps:
@@ -43,9 +43,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          # A pull request tests its own integration on the develop row.
+          # A pull request tests its own integration on the master row.
           ref: >-
-            ${{ (github.event_name == 'pull_request' && matrix.line == 'develop')
+            ${{ (github.event_name == 'pull_request' && matrix.line == 'master')
             && github.sha || matrix.line }}
           path: under-test
 
@@ -68,7 +68,7 @@ jobs:
       - name: Open an issue
         if: >-
           failure() && github.event_name == 'schedule'
-          && github.repository == 'KartoffelToby/better_thermostat'
+          && github.repository == 'SaschaKrug/better_thermostat'
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: "Smoke test: ${{ matrix.line }} fails on Home Assistant ${{ matrix.tag }}"

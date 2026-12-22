@@ -83,4 +83,4 @@ type: is_hvac_action
 hvac_action: heating
 ```
 
-The device triggers are described with the blueprints that use them, in [How device triggers work](/setup/automation-blueprints/#how-device-triggers-work).
+The device triggers are described with the blueprints that use them, in [How device triggers work](automation-blueprints.md#how-device-triggers-work).

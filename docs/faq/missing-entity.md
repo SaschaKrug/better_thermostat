@@ -7,7 +7,7 @@ slug: faq/missing-entity
 Better Thermostat raises a **missing entity** repair issue when one of
 the TRVs it was configured with is not available in Home Assistant.
 Unavailable sensors, such as the room temperature sensor or a window
-sensor, raise a [degraded mode](/faq/degraded-mode) issue instead.
+sensor, raise a [degraded mode](degraded-mode.md) issue instead.
 
 ## Common causes
 

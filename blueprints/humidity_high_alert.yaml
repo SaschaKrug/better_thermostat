@@ -5,7 +5,7 @@ blueprint:
     configurable threshold (default 60 %). You can choose to receive a
     notification and/or trigger a ventilation switch.
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/humidity_high_alert.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/humidity_high_alert.yaml
   input:
     thermostat_device:
       name: Better Thermostat device

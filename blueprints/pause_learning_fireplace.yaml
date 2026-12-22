@@ -11,7 +11,7 @@ blueprint:
     pauses learning at once, and a pause left over from a fire that is out
     ends after the cool-down time.
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/pause_learning_fireplace.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/pause_learning_fireplace.yaml
   input:
     fireplace_sensor:
       name: Fireplace temperature sensor

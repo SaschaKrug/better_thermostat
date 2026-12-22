@@ -18,7 +18,7 @@
 # Adding a term is a normal pull request. A term that rejects a spelling the
 # tree still uses records that backlog in `.naming-budget.json`; the renames that
 # follow lower it until the file deletes itself.
-# The convention these terms live under is in CONTRIBUTING.md → Naming.
+# The convention these terms live under is in DEVELOPMENT.md → Naming.
 
 # ---------------------------------------------------------------------------
 # Temperatures
@@ -441,9 +441,9 @@ reason = "Home Assistant's climate state attribute for the setpoint step a TRV r
 [[exception]]
 alias = "bt_min_temp"
 paths = ["custom_components/", "tests/"]
-reason = "Shadows Home Assistant's `min_temp` with the `bt_` collision prefix; CONTRIBUTING.md lists it."
+reason = "Shadows Home Assistant's `min_temp` with the `bt_` collision prefix; DEVELOPMENT.md lists it."
 
 [[exception]]
 alias = "bt_max_temp"
 paths = ["custom_components/", "tests/"]
-reason = "Shadows Home Assistant's `max_temp` with the `bt_` collision prefix; CONTRIBUTING.md lists it."
+reason = "Shadows Home Assistant's `max_temp` with the `bt_` collision prefix; DEVELOPMENT.md lists it."

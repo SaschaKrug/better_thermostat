@@ -19,7 +19,7 @@ file contains:
 - the **flight recorder**: the last control decisions, each as the
   observation, the controller state, and the resulting intent. It shows
   *why* Better Thermostat did what it did, which a log line usually
-  cannot (see [Internals: Observability](/internals/observability-and-testing/)
+  cannot (see [Internals: Observability](../internals/observability-and-testing.md)
   for how it works).
 
 ## Enable debug logging via configuration.yaml

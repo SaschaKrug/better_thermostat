@@ -12,7 +12,7 @@ blueprint:
     Requires the Away preset, and the preset chosen for arrival if it is not
     None, to be enabled in your Better Thermostat configuration.
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/presence_away_preset.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/presence_away_preset.yaml
   input:
     thermostat_target:
       name: Thermostats

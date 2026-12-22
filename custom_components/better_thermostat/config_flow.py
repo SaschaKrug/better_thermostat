@@ -113,9 +113,7 @@ from .utils.stored_values import is_json_object
 
 _LOGGER = logging.getLogger(__name__)
 
-CONFIG_WALKTHROUGH_URL = (
-    "https://better-thermostat.org/setup/configuration-walkthrough/"
-)
+CONFIG_WALKTHROUGH_URL = "https://github.com/SaschaKrug/better_thermostat/blob/master/docs/setup/configuration-walkthrough.md"
 
 
 # The dropdown offers whole degrees Celsius. Bounds are stored as strings, the

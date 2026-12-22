@@ -17,7 +17,7 @@ The setup and the settings refuse a TRV that another Better Thermostat already c
 ## How to fix it
 
 1. Decide which Better Thermostat the TRV belongs to. Usually that is the one for the room the radiator is in.
-2. For every other Better Thermostat named in the issue, open **Settings → Devices & services → Better Thermostat**, choose **Configure** on that entry and remove the TRV from **The real thermostat**. If it was that entry's only TRV, delete the entry instead (see [Removing Better Thermostat](/setup/removing/)).
+2. For every other Better Thermostat named in the issue, open **Settings → Devices & services → Better Thermostat**, choose **Configure** on that entry and remove the TRV from **The real thermostat**. If it was that entry's only TRV, delete the entry instead (see [Removing Better Thermostat](../setup/removing.md)).
 3. Save. The entry reloads and the repair issue clears itself once only one Better Thermostat controls the TRV.
 
 If you want one thermostat for several TRVs, put all of them into the same Better Thermostat. It controls them together, with one target temperature for the room.

@@ -13,23 +13,23 @@ Add an automation under **Settings → Automations & Scenes**, in YAML mode. The
 
 ## Keep the learned values clean
 
-When the room warms or cools for a reason Better Thermostat cannot see, turn **Pause Learning** on. Regulation carries on, but nothing is learned until the switch is off again. [Pausing learning](/setup/pause-learning/) explains the switch and has the recipes:
+When the room warms or cools for a reason Better Thermostat cannot see, turn **Pause Learning** on. Regulation carries on, but nothing is learned until the switch is off again. [Pausing learning](pause-learning.md) explains the switch and has the recipes:
 
-- **When the boiler heats hot water or the heat source is locked out**, pause learning for that time: [The boiler heats hot water](/setup/pause-learning/#the-boiler-heats-hot-water), or the *Pause learning while the heat source delivers no heat* [blueprint](/setup/automation-blueprints/).
-- **When a fireplace or stove warms the room**, pause learning in that room and the ones next to it: [A fireplace is lit](/setup/pause-learning/#a-fireplace-is-lit), or the *Pause learning while the fireplace burns* [blueprint](/setup/automation-blueprints/), which can also set a preset while the fire burns.
-- **When a holiday home sits at frost protection for weeks**, pause learning while it does: [Away or frost protection for weeks](/setup/pause-learning/#away-or-frost-protection-for-weeks).
+- **When the boiler heats hot water or the heat source is locked out**, pause learning for that time: [The boiler heats hot water](pause-learning.md#the-boiler-heats-hot-water), or the *Pause learning while the heat source delivers no heat* [blueprint](automation-blueprints.md).
+- **When a fireplace or stove warms the room**, pause learning in that room and the ones next to it: [A fireplace is lit](pause-learning.md#a-fireplace-is-lit), or the *Pause learning while the fireplace burns* [blueprint](automation-blueprints.md), which can also set a preset while the fire burns.
+- **When a holiday home sits at frost protection for weeks**, pause learning while it does: [Away or frost protection for weeks](pause-learning.md#away-or-frost-protection-for-weeks).
 
 ## Heat less while nobody is in the room
 
-When the house or a single room is empty, set the Away preset and go back to your normal preset when someone is there again. The *Away preset when nobody is home* [blueprint](/setup/automation-blueprints/) does this. It takes `person` and `device_tracker` entities for the whole house, or a room's occupancy `binary_sensor` for one room, and waits a delay you choose before it lowers the temperature. Set the Away temperature on the device; see [Presets](/setup/presets/). Window and door sensors keep working alongside it.
+When the house or a single room is empty, set the Away preset and go back to your normal preset when someone is there again. The *Away preset when nobody is home* [blueprint](automation-blueprints.md) does this. It takes `person` and `device_tracker` entities for the whole house, or a room's occupancy `binary_sensor` for one room, and waits a delay you choose before it lowers the temperature. Set the Away temperature on the device; see [Presets](presets.md). Window and door sensors keep working alongside it.
 
 ## Decide yourself what an open window does
 
-The **Window Detection** switch decides whether the window and door sensors turn the heating off. [Turning window detection off](/faq/window-sensor/#turning-window-detection-off) describes it and has the recipes:
+The **Window Detection** switch decides whether the window and door sensors turn the heating off. [Turning window detection off](../faq/window-sensor.md#turning-window-detection-off) describes it and has the recipes:
 
-- **When you want the Eco temperature instead of switching off**, for TRVs that drain their battery when switched off: [Lower the temperature instead of switching off](/faq/window-sensor/#lower-the-temperature-instead-of-switching-off).
-- **When you have closed the window and want heat now**, without waiting for the close delay: [A button that resumes heating now](/faq/window-sensor/#a-button-that-resumes-heating-now).
-- **When you want to heat with the window ajar, or a window sensor is stuck on open**, turn **Window Detection** off from a dashboard and let an automation turn it back on later: [Ignore a faulty window sensor](/faq/window-sensor/#ignore-a-faulty-window-sensor).
+- **When you want the Eco temperature instead of switching off**, for TRVs that drain their battery when switched off: [Lower the temperature instead of switching off](../faq/window-sensor.md#lower-the-temperature-instead-of-switching-off).
+- **When you have closed the window and want heat now**, without waiting for the close delay: [A button that resumes heating now](../faq/window-sensor.md#a-button-that-resumes-heating-now).
+- **When you want to heat with the window ajar, or a window sensor is stuck on open**, turn **Window Detection** off from a dashboard and let an automation turn it back on later: [Ignore a faulty window sensor](../faq/window-sensor.md#ignore-a-faulty-window-sensor).
 
 ### Never let the room get colder than a minimum
 
@@ -80,7 +80,7 @@ actions:
               value: 18
 ```
 
-The room heats to its target temperature, so the target has to be above the minimum, and the thermostat has to be in `heat`. The **Window Detection** switch exists only for a device with a window or door sensor, and the threshold number only for one with an outdoor sensor or a weather entity; leave out the steps for the entity your device does not have. All temperatures in the automation are in your system's temperature unit; with Fahrenheit, use 59, 63, 64 and 104 instead of 15, 17, 18 and 40. A damped outdoor temperature at or above the raised threshold still switches the heating off, so pick a value above anything your climate reaches. The threshold steps act at once, because Better Thermostat checks the outdoor temperature again as soon as the threshold changes. A weather entity that stops giving a forecast needs no recipe: after three hours without one, the room heats until the forecast is back. See [Summer mode](/deep-explanations/summer-mode/).
+The room heats to its target temperature, so the target has to be above the minimum, and the thermostat has to be in `heat`. The **Window Detection** switch exists only for a device with a window or door sensor, and the threshold number only for one with an outdoor sensor or a weather entity; leave out the steps for the entity your device does not have. All temperatures in the automation are in your system's temperature unit; with Fahrenheit, use 59, 63, 64 and 104 instead of 15, 17, 18 and 40. A damped outdoor temperature at or above the raised threshold still switches the heating off, so pick a value above anything your climate reaches. The threshold steps act at once, because Better Thermostat checks the outdoor temperature again as soon as the threshold changes. A weather entity that stops giving a forecast needs no recipe: after three hours without one, the room heats until the forecast is back. See [Summer mode](../deep-explanations/summer-mode.md).
 
 ## Switch the heating off for the summer
 
@@ -132,15 +132,15 @@ target:
     - climate.bedroom
 ```
 
-It fails for a thermostat with no TRV that has maintenance enabled; see [Actions and conditions](/setup/actions-and-conditions/#better_thermostatrun_valve_maintenance).
+It fails for a thermostat with no TRV that has maintenance enabled; see [Actions and conditions](actions-and-conditions.md#better_thermostatrun_valve_maintenance).
 
 ## Run the devices yourself for a while
 
-When you want to hold radiators open for maintenance or over the summer, run an air conditioner by hand while Better Thermostat is off, or let it run a self-cleaning sequence, turn **Release devices** on for that time; to run a single radiator yourself, turn on its own **Release** switch. [Releasing the devices](/setup/releasing-devices/#examples) has a recipe for each.
+When you want to hold radiators open for maintenance or over the summer, run an air conditioner by hand while Better Thermostat is off, or let it run a self-cleaning sequence, turn **Release devices** on for that time; to run a single radiator yourself, turn on its own **Release** switch. [Releasing the devices](releasing-devices.md#examples) has a recipe for each.
 
 ## Use the outdoor temperature
 
-The **Outdoor Temperature Threshold** stops the heating while a damped outdoor temperature, averaged over about a day, is above it. To change it from an automation or use one threshold for several rooms, see [Changing the threshold](/deep-explanations/summer-mode/#changing-the-threshold).
+The **Outdoor Temperature Threshold** stops the heating while a damped outdoor temperature, averaged over about a day, is above it. To change it from an automation or use one threshold for several rooms, see [Changing the threshold](../deep-explanations/summer-mode.md#changing-the-threshold).
 
 ### Stop heating while it is nearly as warm outside as the target
 
@@ -237,7 +237,7 @@ The outdoor limit of 3 is in the unit of the outdoor sensor's state in Home Assi
 
 ## Keep the air conditioner from cooling
 
-When the air conditioner has a Better Thermostat device of its own, switching that device off keeps the air conditioner off, and the radiators of the room carry on; see [Releasing the devices](/setup/releasing-devices/#run-an-air-conditioner-by-hand-at-night).
+When the air conditioner has a Better Thermostat device of its own, switching that device off keeps the air conditioner off, and the radiators of the room carry on; see [Releasing the devices](releasing-devices.md#run-an-air-conditioner-by-hand-at-night).
 
 When the air conditioner is the cooler of the device that also drives the radiators, switching the device off would stop the radiators too. Raise the cooling target instead: Better Thermostat keeps the air conditioner off as long as the room is below that target, and heats to the heating target as before. This automation raises the cooling target to the highest value the device accepts at night, keeping the heating target, and puts back the evening's targets and preset in the morning:
 
