@@ -1,7 +1,6 @@
 """Consistency checks between the documentation and the shipped service list.
 
-The published site is built straight from ``docs/``, so a service name that only
-exists in prose is a broken instruction for every reader. These checks tie the
+A service name that only exists in the prose of ``docs/`` is a broken instruction for every reader. These checks tie the
 documentation to ``services.yaml``: a ``better_thermostat.<name>`` token in a doc
 page or a bundled blueprint has to name a service the integration registers.
 
@@ -27,7 +26,6 @@ COMPONENT = REPO / "custom_components" / "better_thermostat"
 SERVICES_YAML = COMPONENT / "services.yaml"
 MIGRATION_DOC = REPO / "docs" / "deep-explanations" / "schedule-and-night-mode.md"
 SCHEDULE_DOC = REPO / "docs" / "schedule.md"
-ASTRO_CONFIG = REPO / "website" / "astro.config.mjs"
 
 RETIRED = {
     "save_current_target_temperature",
@@ -125,11 +123,7 @@ def test_scanner_finds_a_declared_service_reference():
     )
 
 
-def test_schedule_page_is_absent_and_redirected():
+def test_schedule_page_is_absent():
     assert not SCHEDULE_DOC.exists(), (
         f"{_rel(SCHEDULE_DOC)} must not exist; {_rel(MIGRATION_DOC)} covers this topic"
-    )
-    config = ASTRO_CONFIG.read_text(encoding="utf-8")
-    assert '"/schedule": "/deep-explanations/schedule-and-night-mode/"' in config, (
-        f"{_rel(ASTRO_CONFIG)} must redirect the retired /schedule URL"
     )

@@ -125,4 +125,4 @@ layers:
 3. **Per cycle at compute:** the sanitize step heals whatever still
    reaches a controller (non-finite state, runaway gains, wound-up
    integrators) and annunciates the verdict as
-   [calibrator health](/internals/safety-and-degradation/).
+   [calibrator health](safety-and-degradation.md).

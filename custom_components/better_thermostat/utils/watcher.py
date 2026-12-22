@@ -543,7 +543,7 @@ async def check_critical_entities(self: BetterThermostat) -> None:
                     ),
                     is_fixable=False,
                     is_persistent=False,
-                    learn_more_url="https://better-thermostat.org/faq/missing-entity",
+                    learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/missing-entity.md",
                     severity=ir.IssueSeverity.ERROR,
                     translation_key="missing_entity",
                     translation_placeholders={
@@ -666,7 +666,7 @@ def report_invalid_valve_calibration(self: BetterThermostat, entity_id: str) -> 
         is_fixable=False,
         is_persistent=False,
         severity=ir.IssueSeverity.ERROR,
-        learn_more_url="https://better-thermostat.org/working-devices/compatibility",
+        learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/working-devices/compatibility.md",
         translation_key="invalid_valve_calibration",
         translation_placeholders={
             "name": self.device_name,
@@ -727,7 +727,7 @@ def report_unapplied_setpoint(
         ),
         is_fixable=False,
         is_persistent=False,
-        learn_more_url="https://better-thermostat.org/faq/setpoint-not-applied",
+        learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/setpoint-not-applied.md",
         severity=ir.IssueSeverity.WARNING,
         translation_key="setpoint_not_applied",
         translation_placeholders={
@@ -895,7 +895,7 @@ def report_calibration_offset_at_limit(
         ),
         is_fixable=False,
         is_persistent=False,
-        learn_more_url="https://better-thermostat.org/faq/calibration-offset-at-limit",
+        learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/calibration-offset-at-limit.md",
         severity=ir.IssueSeverity.WARNING,
         translation_key="calibration_offset_at_limit",
         translation_placeholders={
@@ -1248,7 +1248,7 @@ async def check_and_update_degraded_mode(
             issue_id=entry_issue_id(self._config_entry_id, "degraded_mode"),
             is_fixable=False,
             is_persistent=False,
-            learn_more_url="https://better-thermostat.org/faq/degraded-mode",
+            learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/degraded-mode.md",
             severity=ir.IssueSeverity.WARNING,
             translation_key="degraded_mode",
             translation_placeholders={

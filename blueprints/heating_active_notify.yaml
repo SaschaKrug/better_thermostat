@@ -5,7 +5,7 @@ blueprint:
     hvac_action to "heating". Useful for monitoring unexpected heating cycles
     or tracking energy consumption.
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/heating_active_notify.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/heating_active_notify.yaml
   input:
     thermostat_device:
       name: Better Thermostat device

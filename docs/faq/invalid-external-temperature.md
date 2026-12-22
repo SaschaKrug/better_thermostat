@@ -6,13 +6,13 @@ slug: faq/invalid-external-temperature
 
 Better Thermostat raises this repair issue when the room temperature sensor of a Better Thermostat reports a value it cannot use. The issue names the Better Thermostat and the value the sensor reported.
 
-A value is rejected when it is not a number, or when it lies outside −50 °C to 60 °C. A sensor that reports in Fahrenheit is converted first, so the range is −58 °F to 140 °F. `unknown` and `unavailable` do not raise this issue; they count as a missing sensor and lead to [degraded mode](/faq/degraded-mode) instead.
+A value is rejected when it is not a number, or when it lies outside −50 °C to 60 °C. A sensor that reports in Fahrenheit is converted first, so the range is −58 °F to 140 °F. `unknown` and `unavailable` do not raise this issue; they count as a missing sensor and lead to [degraded mode](degraded-mode.md) instead.
 
 ## What Better Thermostat does
 
 It ignores the reading and keeps regulating on the last room temperature it accepted. The next valid reading clears the issue on its own.
 
-If the sensor keeps sending invalid values, the room has no usable temperature. After about two minutes Better Thermostat falls back to the temperatures the TRVs measure themselves, as described in [Degraded mode](/faq/degraded-mode).
+If the sensor keeps sending invalid values, the room has no usable temperature. After about two minutes Better Thermostat falls back to the temperatures the TRVs measure themselves, as described in [Degraded mode](degraded-mode.md).
 
 ## Common causes
 

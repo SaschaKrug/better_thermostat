@@ -414,7 +414,7 @@ async def trigger_temperature_change(
             is_persistent=False,
             severity=ir.IssueSeverity.ERROR,
             translation_key="invalid_external_temperature",
-            learn_more_url="https://better-thermostat.org/faq/invalid-external-temperature",
+            learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/invalid-external-temperature.md",
             translation_placeholders={
                 "name": self.device_name,
                 "value": new_state.state,

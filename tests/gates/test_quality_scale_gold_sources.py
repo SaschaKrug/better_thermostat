@@ -24,7 +24,7 @@ from tests.quality_scale import REPO_ROOT
 
 COMPONENT = REPO_ROOT / "custom_components" / "better_thermostat"
 DOCS = REPO_ROOT / "docs"
-DOCS_SITE = "https://better-thermostat.org/"
+DOCS_URL = "https://github.com/SaschaKrug/better_thermostat/blob/master/docs/"
 
 # Modules that define entities, where an icon could be set in code.
 ENTITY_MODULES = ("climate.py", "number.py", "sensor.py", "switch.py", "entity.py")
@@ -85,21 +85,6 @@ def _headings() -> list[str]:
 
 def _has_heading(pattern: str) -> bool:
     return any(re.search(pattern, heading, re.IGNORECASE) for heading in _headings())
-
-
-def _slugs() -> set[str]:
-    """Return the path each page is published under.
-
-    A page names its path in a ``slug`` front matter line; without one it is
-    published under its file path.
-    """
-    slugs = set()
-    for page in _docs_pages():
-        text = page.read_text(encoding="utf-8")
-        declared = re.search(r"^slug:\s*(\S+)\s*$", text, re.MULTILINE)
-        slug = declared.group(1) if declared else str(page.relative_to(DOCS))
-        slugs.add(re.sub(r"\.mdx?$", "", slug).strip("/").casefold())
-    return slugs
 
 
 def _trees() -> list[tuple[Path, ast.Module]]:
@@ -223,12 +208,11 @@ def test_every_repair_issue_points_to_a_page_that_explains_it():
     ]
     assert unlinked == []
 
-    slugs = _slugs()
     dangling = [
         f"{where} {url}"
         for where, url in _string_keywords("learn_more_url")
-        if not url.startswith(DOCS_SITE)
-        or url.removeprefix(DOCS_SITE).strip("/").casefold() not in slugs
+        if not url.startswith(DOCS_URL)
+        or not (DOCS / url.removeprefix(DOCS_URL)).is_file()
     ]
     assert dangling == []
     assert _has_heading(r"\bdebug logging\b"), _headings()

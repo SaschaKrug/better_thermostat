@@ -10,9 +10,10 @@ To add a new room, go to **Settings → Devices & Services → Integrations → 
 
 To change settings on an existing room later, go to **Settings → Devices & Services → Better Thermostat** and click the gear icon (**Configure**) next to that room.
 
-:::tip[Just setting up your first room?]
-Start with the quick **[Setup dialog walkthrough](/setup/configuration-walkthrough/)** or **[Recommended settings](/optimal-settings/recommended-settings/)**, and come back to this page whenever you want the exact rules for a specific option.
-:::
+> [!TIP]
+> **Just setting up your first room?**
+>
+> Start with the quick **[Setup dialog walkthrough](../setup/configuration-walkthrough.md)** or **[Recommended settings](../optimal-settings/recommended-settings.md)**, and come back to this page whenever you want the exact rules for a specific option.
 
 ---
 
@@ -31,17 +32,17 @@ Screen 1 configures the room, its sensors, its comfort deadband (`Tolerance`), a
 
 #### `Room temperature sensor` *(Required)*
 - **What it does:** The standalone thermometer (`sensor.*`) placed in the living area of the room (`1.2–1.5 m` high, away from radiators, sun, and drafts).
-- **If it goes offline or reports invalid values:** After 2 minutes without a valid reading between `-50 °C` and `60 °C` (up to 3 minutes when nothing else triggers an update, since the check runs once a minute), Better Thermostat steps down gracefully to the average of your TRVs' built-in thermometers (`sensor_fallback`), as long as at least one TRV reports a usable temperature; if none does when the delay expires, control steps down to `hold` instead. A self-clearing [Degraded mode](/faq/degraded-mode/) repair notice is raised only when the room sensor state is `unavailable` or `unknown` (out-of-range numeric readings trigger `sensor_fallback` without creating that repair notice).
+- **If it goes offline or reports invalid values:** After 2 minutes without a valid reading between `-50 °C` and `60 °C` (up to 3 minutes when nothing else triggers an update, since the check runs once a minute), Better Thermostat steps down gracefully to the average of your TRVs' built-in thermometers (`sensor_fallback`), as long as at least one TRV reports a usable temperature; if none does when the delay expires, control steps down to `hold` instead. A self-clearing [Degraded mode](../faq/degraded-mode.md) repair notice is raised only when the room sensor state is `unavailable` or `unknown` (out-of-range numeric readings trigger `sensor_fallback` without creating that repair notice).
 
 #### `The cooling device (optional)`
 - **What it does:** Adds an air conditioner or cooling `climate` entity alongside your radiators.
 - **What changes when enabled:**
   - Better Thermostat coordinates heating and cooling from one card so the radiator and AC never run against each other.
-  - Enabled presets switch from a single temperature slider to a **`Min` (heating)** and **`Max` (cooling)** pair ([Presets](/setup/presets/)).
+  - Enabled presets switch from a single temperature slider to a **`Min` (heating)** and **`Max` (cooling)** pair ([Presets](../setup/presets.md)).
   - Includes a built-in **4-minute (240 s) compressor anti-short-cycling guard** between cooling runs.
 
 #### `Humidity sensor` *(Optional)*
-- **What it does:** Shows current ambient humidity on the Better Thermostat entity and powers the `humidity_high` and `current_humidity_changed` device triggers (used by the [High Humidity Alert blueprint](/setup/automation-blueprints/)). It does not alter target temperatures.
+- **What it does:** Shows current ambient humidity on the Better Thermostat entity and powers the `humidity_high` and `current_humidity_changed` device triggers (used by the [High Humidity Alert blueprint](../setup/automation-blueprints.md)). It does not alter target temperatures.
 
 ---
 
@@ -49,7 +50,7 @@ Screen 1 configures the room, its sensors, its comfort deadband (`Tolerance`), a
 
 #### `Window sensor` *(Optional)*
 - **What it does:** A `binary_sensor` (or Binary Sensor Group Helper combining all windows in the room) that turns every TRV in the room off while airing, without altering your saved HVAC mode or target temperature.
-- **Offline safety:** If a contact sensor battery dies (`unavailable` or `unknown`), Better Thermostat 2.0 treats it as **closed** so the room never freezes ([Window sensor](/faq/window-sensor/)).
+- **Offline safety:** If a contact sensor battery dies (`unavailable` or `unknown`), Better Thermostat 2.0 treats it as **closed** so the room never freezes ([Window sensor](../faq/window-sensor.md)).
 
 #### `Delay before the thermostat should turn off when the window is opened` *(Default: `0 s` — Recommended: `120–180 s`)*
 - **What happens when you change it:** At `0 s`, opening a patio window for 10 seconds immediately drives your valve motors closed. Setting `120 s` ignores brief openings and saves TRV battery life.
@@ -58,17 +59,17 @@ Screen 1 configures the room, its sensors, its comfort deadband (`Tolerance`), a
 - **What happens when you change it:** Right after closing a winter window, a pocket of cold air lingers around your room sensor. Waiting 2–5 minutes lets room air mix back toward its true temperature so Better Thermostat doesn't blast an unnecessary overshoot spike.
 
 #### `Door sensor` *(Optional)*
-- **What it does:** Works just like `Window sensor`, with its own independent timers so interior hallway doors can tolerate normal foot traffic while still pausing heating if a door is propped open ([Door sensor](/faq/door-sensor/)). Heating resumes once **every** configured window *and* door reports closed.
+- **What it does:** Works just like `Window sensor`, with its own independent timers so interior hallway doors can tolerate normal foot traffic while still pausing heating if a door is propped open ([Door sensor](../faq/door-sensor.md)). Heating resumes once **every** configured window *and* door reports closed.
 
 #### `Delay before the thermostat should turn off when the door is opened` *(Default: `0 s` — Recommended: `240–300 s`)*
 #### `Delay before the thermostat should turn on when the door is closed` *(Default: `0 s` — Recommended: `30–60 s`)*
-- **Tip:** Toggling the device's **`Window Detection`** switch Off temporarily bypasses **both** window and door sensors together ([Entities & attributes](/setup/entities/)).
+- **Tip:** Toggling the device's **`Window Detection`** switch Off temporarily bypasses **both** window and door sensors together ([Entities & attributes](../setup/entities.md)).
 
 ---
 
 ### Summer Mode (automatic outdoor shutdown)
 
-For the full explanation of 24-hour exponential smoothing and hysteresis, read **[Summer mode explained](/deep-explanations/summer-mode/)**.
+For the full explanation of 24-hour exponential smoothing and hysteresis, read **[Summer mode explained](../deep-explanations/summer-mode.md)**.
 
 #### `Outdoor temperature sensor` *(Optional)*
 - **What it does:** Feeds local outdoor temperature into Summer Mode (and into `TPI` / `MPC` heat-loss compensation).
@@ -96,13 +97,13 @@ For the full explanation of 24-hour exponential smoothing and hysteresis, read *
   - Live-adjustable anytime via `number.<room>_tolerance`.
 
 #### `Enabled Presets` *(Default: `Eco`)*
-- **What it does:** Chooses which preset modes (`Eco`, `Away`, `Boost`, `Comfort`, `Home`, `Sleep`, `Activity`) appear on this thermostat. Every enabled preset creates its own configurable temperature slider (`number.<room>_<preset>`) under the device's **Configuration** section ([Presets](/setup/presets/)).
+- **What it does:** Chooses which preset modes (`Eco`, `Away`, `Boost`, `Comfort`, `Home`, `Sleep`, `Activity`) appear on this thermostat. Every enabled preset creates its own configurable temperature slider (`number.<room>_<preset>`) under the device's **Configuration** section ([Presets](../setup/presets.md)).
 
 #### `Target minimum temperature`, `Target maximum temperature` & `Target temperature step`
 - **What they do:** Bound the range and `+`/`−` step size users and voice assistants can set on Better Thermostat. `Target temperature step` offers **`Auto`**, **`Auto (legacy)`** (which may be the default on new forms), **`0.1 °C`**, **`0.2 °C`**, **`0.25 °C`**, **`0.5 °C`**, and **`1.0 °C`** (labeled `1 °C` in the dropdown). Leave min, max, and step on **`Auto`** to inherit the limits and grid your physical TRVs support.
 
 #### `Availability guard` & `Grace period after the availability guard turns on` *(Default grace: `10 min`)*
-- **What they do:** Optional `binary_sensor`, `switch`, or `input_boolean` that is `on` when your thermostats have mains power and `off` when powered down (for example, wired floor/wall thermostats powered directly by a heat pump or boiler circuit). While the guard is `off`—and for `10 minutes` after power returns—offline TRVs suppress log warnings and [Missing entity](/faq/missing-entity/) repair alerts while booting up.
+- **What they do:** Optional `binary_sensor`, `switch`, or `input_boolean` that is `on` when your thermostats have mains power and `off` when powered down (for example, wired floor/wall thermostats powered directly by a heat pump or boiler circuit). While the guard is `off`—and for `10 minutes` after power returns—offline TRVs suppress log warnings and [Missing entity](../faq/missing-entity.md) repair alerts while booting up.
 
 #### `Split the valve opening by each TRV's own temperature` *(Default: `Off`)*
 - **What it does:** Only applies in rooms with **two or more TRVs** running **`MPC Predictive`** or **`(AI) MPC v2`**. Both modes run one room-wide controller on your room temperature sensor and, by default, send the same computed valve opening to every TRV in the room (each capped by its own **`Valve Max Opening`**). With this option turned on, any participating TRV whose own radiator thermometer reads colder than the warmest TRV in the room receives an extra **`+8 %` per `°C` (`4.4 %` per `°F`)** of valve opening. The warmest TRV receives the room's base opening unchanged, no TRV receives less than the room opening, each TRV's **`Valve Max Opening`** still caps the result afterwards, and a closed (`0 %`) command stays closed for every TRV.
@@ -110,7 +111,7 @@ For the full explanation of 24-hour exponential smoothing and hysteresis, read *
   - The option compares what each TRV measures at its radiator, so it helps when those readings differ for a physical reason (such as a second radiator in a cold corner of a large room). Note that a TRV reading warmer because its valve is already open wider, or colder because it sits below a drafty window, shifts the split as well.
   - **Sonoff `TRVZB` / `TRV-ZBT`:** When regulating on the external room temperature that Better Thermostat writes to them, all TRVs report the same room temperature and therefore receive the same base opening. To compare their own radiator readings instead, select the TRV's internal sensor on the device and turn on **`Keep the TRV's sensor selection`** in the second step.
   - **`Offset Based` TRVs:** Take no part in the split and receive the room's base opening, because the calibration offset written by Better Thermostat shifts their reported temperature reading along with the valve command.
-  - **Unavailable or [released](/setup/releasing-devices/) TRVs:** Take no part either.
+  - **Unavailable or [released](../setup/releasing-devices.md) TRVs:** Take no part either.
   - *(In Better Thermostat's single-temperature room benchmark, the even split scored as well or better; use this option specifically for multi-radiator rooms with a distinct warm and cold side.)*
 
 ---
@@ -125,7 +126,7 @@ Screen 2 configures how Better Thermostat drives **each individual physical TRV*
 - **`Target Temperature Based`:** Shifts the setpoint sent to the TRV. Works universally on every Home Assistant `climate` TRV that exposes a target temperature or range, and never hits narrow offset caps.
 
 #### `Calibration mode` *(Required)*
-Chooses one of the **8 control algorithms**—see **[Calibration types & algorithms](/calibration_algorithms/)** for detailed numerical examples:
+Chooses one of the **8 control algorithms**—see **[Calibration types & algorithms](algorithms.md)** for detailed numerical examples:
 - **`(AI) Time Based (Default)`** — Self-learning room heating-speed controller (recommended default).
 - **`TPI Controller`** — Zero-learning proportional controller; very gentle on batteries, minimal overshoot, great for bedrooms & multi-TRV rooms.
 - **`(AI) MPC v2 (QP + Kalman, experimental)`** — Predictive physics controller; writes the valve directly with `Direct Valve Based`, and otherwise steers through the target temperature or the offset depending on `Calibration type`.
@@ -136,7 +137,7 @@ Chooses one of the **8 control algorithms**—see **[Calibration types & algorit
 - **`No Calibration`** — Sends target temperatures unchanged and writes no offset while keeping window pause, Summer Mode, presets, and grouping.
 
 #### `MPC v2 room size` *(Default: `Auto`)*
-- **What it does:** Only used when `Calibration mode` is `(AI) MPC v2 (QP + Kalman, experimental)`. `Auto` learns the room model: it starts from the learned heat-loss rate and, for a single TRV, refits the room time constant to recorded heat-up and cool-down phases. `Small`, `Medium`, and `Large` use a fixed room model with approximate **3-hour**, **8-hour**, and **12-hour** room time constants (`tau_room_min = 180`, `480`, and `720` minutes), respectively, and switch that learning off; the disturbance estimate and the controller's error integral still adapt. See [Calibration algorithms](/calibration_algorithms/) for details.
+- **What it does:** Only used when `Calibration mode` is `(AI) MPC v2 (QP + Kalman, experimental)`. `Auto` learns the room model: it starts from the learned heat-loss rate and, for a single TRV, refits the room time constant to recorded heat-up and cool-down phases. `Small`, `Medium`, and `Large` use a fixed room model with approximate **3-hour**, **8-hour**, and **12-hour** room time constants (`tau_room_min = 180`, `480`, and `720` minutes), respectively, and switch that learning off; the disturbance estimate and the controller's error integral still adapt. See [Calibration algorithms](algorithms.md) for details.
 
 #### `Overheating protection?` *(Default: `On`)*
 - **What happens when enabled:** Only active in **`(AI) Time Based (Default)`** (non-direct-valve), **`Aggressive`** and **`External Sensor Offset Only`** modes. If residual radiator heat pushes the room above `target + tolerance` while Better Thermostat is already `idle`, it multiplies the excess temperature by **`8×`** in the closing direction to help leaky or sluggish TRV pins close. *(TPI, PID, and MPC handle overshoot natively and ignore this checkbox.)*

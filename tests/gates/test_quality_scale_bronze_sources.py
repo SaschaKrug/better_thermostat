@@ -25,7 +25,7 @@ from tests.quality_scale import REPO_ROOT
 
 COMPONENT = REPO_ROOT / "custom_components" / "better_thermostat"
 DOCS = REPO_ROOT / "docs"
-LANDING_PAGE = DOCS / "index.mdx"
+LANDING_PAGE = DOCS / "index.md"
 INSTALL_PAGE = DOCS / "setup" / "getting-started.md"
 
 # Modules whose entities subscribe to events; entity.py holds their base.

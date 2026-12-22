@@ -9,7 +9,7 @@ blueprint:
     Needs an entity that reports whether the heat source delivers heat, such
     as a binary sensor from an eBUS, OpenTherm or heat pump integration.
   domain: automation
-  source_url: https://github.com/KartoffelToby/better_thermostat/blob/master/blueprints/pause_learning_heat_source.yaml
+  source_url: https://github.com/SaschaKrug/better_thermostat/blob/master/blueprints/pause_learning_heat_source.yaml
   input:
     heat_source_entity:
       name: Heat source entity

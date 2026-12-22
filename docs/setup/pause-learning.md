@@ -68,7 +68,7 @@ actions:
         - switch.bedroom_pause_learning
 ```
 
-The two triggers name the states they react to, so a sensor that turns `unavailable` changes nothing. The same automation covers a boiler lockout or a heat pump in a defrost cycle, as long as a sensor reports it. The *Pause learning while the heat source delivers no heat* [blueprint](/setup/automation-blueprints/) sets up the same automation from the UI, also for a sensor that is `on` while the radiators get no heat, such as a hot water indicator.
+The two triggers name the states they react to, so a sensor that turns `unavailable` changes nothing. The same automation covers a boiler lockout or a heat pump in a defrost cycle, as long as a sensor reports it. The *Pause learning while the heat source delivers no heat* [blueprint](automation-blueprints.md) sets up the same automation from the UI, also for a sensor that is `on` while the radiators get no heat, such as a hot water indicator.
 
 ### A fireplace is lit
 
@@ -95,9 +95,9 @@ actions:
         - switch.dining_room_pause_learning
 ```
 
-The thresholds are in the unit of the sensor's state in Home Assistant, because `numeric_state` compares that state and converts nothing. When the state is in °F, use 104 instead of 40 and 95 instead of 35. A state in kelvin needs a template sensor that converts it to °C first. The *Pause learning while the fireplace burns* [blueprint](/setup/automation-blueprints/) converts a sensor in °F or K to °C itself.
+The thresholds are in the unit of the sensor's state in Home Assistant, because `numeric_state` compares that state and converts nothing. When the state is in °F, use 104 instead of 40 and 95 instead of 35. A state in kelvin needs a template sensor that converts it to °C first. The *Pause learning while the fireplace burns* [blueprint](automation-blueprints.md) converts a sensor in °F or K to °C itself.
 
-The second room is the one next door that the fireplace warms as well. The half hour before learning resumes lets the room cool off from the fire first. Better Thermostat keeps regulating meanwhile and closes the valves while the room is warm enough. The *Pause learning while the fireplace burns* [blueprint](/setup/automation-blueprints/) sets up the same automation from the UI and can also set a preset, such as Eco, while the fire burns.
+The second room is the one next door that the fireplace warms as well. The half hour before learning resumes lets the room cool off from the fire first. Better Thermostat keeps regulating meanwhile and closes the valves while the room is warm enough. The *Pause learning while the fireplace burns* [blueprint](automation-blueprints.md) sets up the same automation from the UI and can also set a preset, such as Eco, while the fire burns.
 
 ### Away or frost protection for weeks
 

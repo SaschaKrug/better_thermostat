@@ -9,7 +9,7 @@ Because Better Thermostat focuses on **how** to regulate your room hardware rath
 
 The first four use Better Thermostat's purpose-specific device triggers; the night mode, presence, weekly schedule, and pause-learning blueprints react to schedule helpers, presence entities, sensors, and the clock instead. Every blueprint imports into Home Assistant with one click and is configured cleanly in the UI—no YAML editing required.
 
-For custom scenarios no blueprint covers, see **[Automation recipes](/setup/automation-recipes/)**.
+For custom scenarios no blueprint covers, see **[Automation recipes](automation-recipes.md)**.
 
 ---
 
@@ -29,7 +29,7 @@ monitoring energy consumption patterns.
 | Notification target | `notify.*` service to call | `notify.notify` |
 | Message | Notification body (supports templates) | "🔥 … started heating." |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fheating_active_notify.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fheating_active_notify.yaml)
 
 ---
 
@@ -51,7 +51,7 @@ enable them.
 | Ventilation switch | `switch.*` to turn on; replace the placeholder with a real switch | `switch.bt_ventilation_placeholder` |
 | Enable ventilation switch control | Turn on the ventilation switch when humidity is high | `false` |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fhumidity_high_alert.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fhumidity_high_alert.yaml)
 
 ---
 
@@ -70,7 +70,7 @@ avoid spam: a report within 24 hours of the previous notification is ignored.
 | Battery threshold | % below which the trigger fires | `20` |
 | Notification target | `notify.*` service to call | `notify.notify` |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fbattery_low_notify.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fbattery_low_notify.yaml)
 
 ---
 
@@ -83,7 +83,7 @@ A combined blueprint with two optional alerts:
 - **Device error** – fires when Better Thermostat records at least one device
   error, which happens when one of its TRVs becomes unavailable or does not
   take the target temperature Better Thermostat writes to it (see
-  [Target temperature not taken](/faq/setpoint-not-applied/)).
+  [Target temperature not taken](../faq/setpoint-not-applied.md)).
 - **Target temperature reached** – fires after the room temperature has stayed
   at or above the setpoint for a configurable number of minutes.
 
@@ -95,7 +95,7 @@ A combined blueprint with two optional alerts:
 | Alert when target reached | Enable/disable the temp-reached alert | `false` |
 | Delay before "target reached" alert | Minutes at setpoint before firing | `5` |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fdevice_error_notify.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fdevice_error_notify.yaml)
 
 ---
 
@@ -120,7 +120,7 @@ settings — no temperature input is needed here.
 | Schedule helper | A `schedule.*` entity that defines the night window |
 | Thermostats | One or more Better Thermostat devices / climate entities |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fnight_mode.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fnight_mode.yaml)
 
 ---
 
@@ -146,7 +146,7 @@ entities (e.g. a new GPS position) do not restart the delay.
 
 > **Prerequisite:** The Away preset, and the preset restored on arrival if it
 > is not `none`, must be enabled in Better Thermostat's configuration for each
-> targeted thermostat (see [Presets](/setup/presets/#choosing-which-presets-appear)).
+> targeted thermostat (see [Presets](presets.md#choosing-which-presets-appear)).
 > A new configuration enables Eco only, so enable Away first; otherwise Home
 > Assistant rejects the preset and the automation stops with
 > `Preset mode away is not valid`. With several thermostats targeted, those
@@ -186,7 +186,7 @@ target themselves: entities, devices, areas, floors, labels, `all` and an
 YAML with entity registry IDs in place of entity IDs is not resolved, and the
 end of the night or the first arrival then switches no thermostat back.
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fpresence_away_preset.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fpresence_away_preset.yaml)
 
 ---
 
@@ -215,7 +215,7 @@ All 8 BT presets are available per slot per day type: `none`, `eco`, `away`,
 
 > **Prerequisite:** Every preset you choose for a slot must be enabled in
 > Better Thermostat's configuration for each targeted thermostat (see
-> [Presets](/setup/presets/#choosing-which-presets-appear)); `none` is always
+> [Presets](presets.md#choosing-which-presets-appear)); `none` is always
 > available. The vacation preset needs to be enabled only if you use
 > presence-based away mode. A new configuration enables Eco only, while the
 > default slots use `comfort`, `sleep` and `eco` and the vacation preset is
@@ -249,7 +249,7 @@ All 8 BT presets are available per slot per day type: `none`, `eco`, `away`,
 | Pause | Enable toggle · input_boolean helpers |
 | Notifications | Enable toggle · notify.* target |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fweekly_heating_schedule.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fweekly_heating_schedule.yaml)
 
 
 ---
@@ -262,7 +262,7 @@ Turns the **Pause Learning** switch of the selected rooms on while the boiler or
 heat pump sends no heat to the radiators, for example while a combi boiler heats
 hot water, a heat pump defrosts or a schedule locks the boiler out, and off again
 once heat flows. The valves stay where they are; only learning stops. See
-[Pausing learning](/setup/pause-learning/) for what the switch does.
+[Pausing learning](pause-learning.md) for what the switch does.
 
 The blueprint needs an entity that reports the heat source, such as a binary
 sensor built from an eBUS, OpenTherm or heat pump integration. Only its `on` and
@@ -279,7 +279,7 @@ the same switch, see
 | Pause learning while the entity is | `off` for an entity that is on while heat reaches the radiators, `on` for one that is on while it does not, such as a hot water indicator | `off` |
 | Pause Learning switches | The **Pause Learning** switch of every room the heat source supplies | – |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fpause_learning_heat_source.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fpause_learning_heat_source.yaml)
 
 ---
 
@@ -306,7 +306,7 @@ fire is not restored.
 
 > **Prerequisite:** A preset chosen here must be enabled in Better Thermostat's
 > configuration for each selected thermostat (see
-> [Presets](/setup/presets/#choosing-which-presets-appear)).
+> [Presets](presets.md#choosing-which-presets-appear)).
 
 | Input | Description | Default |
 |---|---|---|
@@ -318,7 +318,7 @@ fire is not restored.
 | Preset while the fire burns | A preset to set while the fire burns, or *Keep the preset* | Keep the preset |
 | Thermostats for the preset | Better Thermostat devices / climate entities for the preset; left empty, the devices of the selected Pause Learning switches | – |
 
-[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FKartoffelToby%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fpause_learning_fireplace.yaml)
+[![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FSaschaKrug%2Fbetter_thermostat%2Fblob%2Fmaster%2Fblueprints%2Fpause_learning_fireplace.yaml)
 
 ### Both pause-learning blueprints in one room
 
@@ -332,7 +332,7 @@ while heat flows therefore also ends a pause the fire still needs. The fireplace
 blueprint turns the switch off once the fire is out, even while the boiler heats
 hot water. For a room with both reasons, combine them in a template binary
 sensor and let a single automation drive the switch, as
-[Several reasons for one room](/setup/pause-learning/#several-reasons-for-one-room)
+[Several reasons for one room](pause-learning.md#several-reasons-for-one-room)
 shows. The heat source blueprint can be that automation: select the combined
 sensor as its entity and set *Pause learning while the entity is* to `on`.
 

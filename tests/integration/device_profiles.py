@@ -950,7 +950,7 @@ A report teaches the project a shape of device or wiring it did not have. The
 regression test that closes the report covers the one path the bug sat on; the
 entry here is what makes the whole integration suite run against that shape
 from then on. Adding to this table is half of closing such a report — see
-CONTRIBUTING.md.
+DEVELOPMENT.md.
 
 A report about the config flow or about entity startup has no device shape and
 does not belong here; those live in their own scenario files.

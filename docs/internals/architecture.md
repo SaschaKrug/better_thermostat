@@ -17,7 +17,7 @@ decide(snapshot, state) -> (desired, state')
 - A `WorldSnapshot` is the immutable observation of one control cycle:
   temperatures, modes, environment, and the reported state of every TRV.
 - The `KernelState` aggregates the discrete state machines (the
-  [regions](/internals/regions/)) that persist between cycles.
+  [regions](regions.md)) that persist between cycles.
 - A `DesiredState` expresses intent per TRV: mode, setpoint, valve
   percent, offset, and *why* heating is suppressed. The shell translates
   that intent into device writes.
@@ -25,7 +25,7 @@ decide(snapshot, state) -> (desired, state')
 `decide()` imports no Home Assistant code, performs no IO, reads no
 clocks (time arrives inside the snapshot), and never mutates its input
 state. The same inputs always produce the same decision, which is what
-makes the [flight recorder](/internals/observability-and-testing/)
+makes the [flight recorder](observability-and-testing.md)
 replayable.
 
 ## One control cycle
@@ -65,7 +65,7 @@ A cycle runs on:
 - **user actions** on the entity — target temperature, preset, HVAC
   mode (the service path requests the cycle directly),
 - **the five-minute ticks** — the periodic tick and the
-  [reconciler](/internals/writes-and-reconciliation/). The periodic tick
+  [reconciler](writes-and-reconciliation.md). The periodic tick
   requests a cycle when a TRV runs a balance mode or the `default`
   (external sensor offset only), MPC, MPC v2, TPI or PID calibration
   mode; in every other configuration it is an availability tick that

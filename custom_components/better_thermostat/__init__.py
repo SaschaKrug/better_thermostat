@@ -152,7 +152,7 @@ def _runs_on_a_supported_home_assistant(hass: HomeAssistant) -> bool:
         is_persistent=False,
         severity=ir.IssueSeverity.ERROR,
         translation_key="unsupported_home_assistant",
-        learn_more_url="https://better-thermostat.org/setup/getting-started",
+        learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/setup/getting-started.md",
         translation_placeholders={
             "required": MIN_HOME_ASSISTANT_VERSION,
             "running": running_home_assistant_version,
@@ -222,7 +222,7 @@ def _raise_shared_trv_issue(
         is_persistent=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key="shared_trv",
-        learn_more_url="https://better-thermostat.org/faq/shared-trv",
+        learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/shared-trv.md",
         translation_placeholders={"trv": trv_entity_id, "entries": ", ".join(names)},
     )
 

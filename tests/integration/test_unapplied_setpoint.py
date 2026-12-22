@@ -255,7 +255,7 @@ async def test_a_head_that_ignores_the_setpoint_is_reported_until_it_takes_it(
     assert issue.translation_placeholders is not None
     assert issue.translation_placeholders["entity"] == entity_id
     assert issue.learn_more_url == (
-        "https://better-thermostat.org/faq/setpoint-not-applied"
+        "https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/setpoint-not-applied.md"
     )
 
     head.takes_writes = True

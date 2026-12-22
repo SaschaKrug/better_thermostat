@@ -15,7 +15,7 @@ Better Thermostat does not poll. It listens for state changes of the configured 
 | Room temperature sensor | The room temperature | Every state change, through the filter described below |
 | Humidity sensor | The humidity, shown on the thermostat and available to device triggers; the control does not use it | Every state change |
 | Window and door sensors | Open or closed | Every state change, then after the open and close delays you configured |
-| Outdoor temperature sensor | A damped outdoor temperature: each reading counts for as long as it was current, until the next one arrives, and older readings fade out exponentially with a time constant of 24 hours instead of dropping out after a day. The first check that finds the sensor available fills it from the last 72 hours of the sensor's recorder history when the recorder holds any; without history it starts at the current reading. See [Summer mode](/deep-explanations/summer-mode/) | Every state change adds the reading. The summer-mode decision is checked at startup, on every state change, once an hour and every day at 5:00. If reading the history fails, it is tried again at the first check that comes at least 15 minutes later; until then the live readings alone are damped |
+| Outdoor temperature sensor | A damped outdoor temperature: each reading counts for as long as it was current, until the next one arrives, and older readings fade out exponentially with a time constant of 24 hours instead of dropping out after a day. The first check that finds the sensor available fills it from the last 72 hours of the sensor's recorder history when the recorder holds any; without history it starts at the current reading. See [Summer mode](summer-mode.md) | Every state change adds the reading. The summer-mode decision is checked at startup, on every state change, once an hour and every day at 5:00. If reading the history fails, it is tried again at the first check that comes at least 15 minutes later; until then the live readings alone are damped |
 | Weather entity | The forecast for roughly the next two days, and the current temperature, damped like the outdoor sensor's readings | At startup and once an hour |
 | Cooler (`climate`) | Its mode and target temperature | Every state change |
 
@@ -28,7 +28,7 @@ A room sensor that reports small jumps back and forth would otherwise make the T
 - smaller changes in the same direction add up to at least 0.11 °C; a reading back on the current value starts the count again, so a sensor flickering between two neighbouring values is not taken,
 - a smaller change has stayed the same for two minutes.
 
-A reading that comes too soon is not lost: it is taken as soon as the 5 seconds are over. A reading outside −50 °C to 60 °C, or one that is not a number, is ignored and raises the [invalid external temperature](/faq/invalid-external-temperature) repair issue. `unknown` and `unavailable` are not readings; they count as a missing sensor (see [Degraded mode](/faq/degraded-mode)).
+A reading that comes too soon is not lost: it is taken as soon as the 5 seconds are over. A reading outside −50 °C to 60 °C, or one that is not a number, is ignored and raises the [invalid external temperature](../faq/invalid-external-temperature.md) repair issue. `unknown` and `unavailable` are not readings; they count as a missing sensor (see [Degraded mode](../faq/degraded-mode.md)).
 
 ### Changes made on the TRV
 
@@ -54,7 +54,7 @@ Some work does not wait for a state change:
 
 | Interval | What happens |
 | --- | --- |
-| Every minute | The smoothed room temperature and the temperature slope are updated. The thermostat entity writes a new state for them only when one of them changes at the precision it shows them. The thermostat also checks which sensors are unavailable, so a sensor that went away moves it into [degraded mode](/faq/degraded-mode) without waiting for another event. |
+| Every minute | The smoothed room temperature and the temperature slope are updated. The thermostat entity writes a new state for them only when one of them changes at the precision it shows them. The thermostat also checks which sensors are unavailable, so a sensor that went away moves it into [degraded mode](../faq/degraded-mode.md) without waiting for another event. |
 | Every 5 minutes | A control cycle runs, if a TRV uses the External Sensor Offset Only, MPC Predictive, MPC v2, TPI Controller or PID Controller calibration mode. |
 | Every 5 minutes | Each TRV's reported state is compared with what Better Thermostat last sent it, and the cooler's mode with the mode Better Thermostat chose for it. A write that got lost is sent again. |
 | Every 5 minutes | If valve maintenance is enabled for a TRV, the thermostat checks whether a maintenance run is due. |
@@ -66,8 +66,8 @@ After a restart, Better Thermostat waits for slow integrations before it reports
 
 ## Writes to the TRVs
 
-Writes go out as soon as a cycle decides them, with one limit: each TRV gets at most one write every 30 seconds per channel (target temperature, offset and valve). With the HomematicIP option the spacing is ten minutes. Safety-relevant writes, such as frost protection, turning a TRV off or closing a valve, are sent at once. See [Why does my TRV pick up a change with a delay?](/faq/common-questions/#why-does-my-trv-pick-up-a-change-with-a-30-second-or-10-minute-delay)
+Writes go out as soon as a cycle decides them, with one limit: each TRV gets at most one write every 30 seconds per channel (target temperature, offset and valve). With the HomematicIP option the spacing is ten minutes. Safety-relevant writes, such as frost protection, turning a TRV off or closing a valve, are sent at once. See [Why does my TRV pick up a change with a delay?](../faq/common-questions.md#why-does-my-trv-pick-up-a-change-with-a-30-second-or-10-minute-delay)
 
 ## Better Thermostat's own entities
 
-The thermostat entity and all number, switch and sensor entities of the device are updated by Better Thermostat itself and never polled. The sensors follow the thermostat entity: they update whenever its state changes. See [Entities](/setup/entities/) for what each one shows.
+The thermostat entity and all number, switch and sensor entities of the device are updated by Better Thermostat itself and never polled. The sensors follow the thermostat entity: they update whenever its state changes. See [Entities](../setup/entities.md) for what each one shows.

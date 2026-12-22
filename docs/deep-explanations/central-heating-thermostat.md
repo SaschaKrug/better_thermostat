@@ -24,7 +24,7 @@ A very common mistake is leaving a hallway wall thermostat on its own timer or h
 2. Because no hot water reaches the office radiator, Better Thermostat sees the office failing to warm up and **opens the office valve wider and wider** (the right decision when trying to heat a cold room!).
 3. Hours later, when the hallway finally cools and fires the boiler again, the office valve is wide open and **blasts into a `1.5–2.0 °C` overshoot**!
 
-Driving the central boiler from the rooms' combined demand eliminates that hidden ceiling completely. *(And if your boiler periodically stops radiator flow for 30–60 minutes to heat domestic tap water, use the **[Pause Learning switch](/setup/pause-learning/)** so learning algorithms don't misread cold pipes!)*
+Driving the central boiler from the rooms' combined demand eliminates that hidden ceiling completely. *(And if your boiler periodically stops radiator flow for 30–60 minutes to heat domestic tap water, use the **[Pause Learning switch](../setup/pause-learning.md)** so learning algorithms don't misread cold pipes!)*
 
 ---
 
@@ -32,9 +32,10 @@ Driving the central boiler from the rooms' combined demand eliminates that hidde
 
 Watch both **`hvac_action`** and **`heating_blocked_by`** on all of your Better Thermostat entities. Enable the boiler only when at least one room reports **`hvac_action == 'heating'`** *and* **`heating_blocked_by` is `none`** (`is none` in Jinja2 templates—meaning no active block such as `devices_released`, `valve_maintenance`, or `startup`, which can publish a block without running a control cycle that clears `hvac_action`). Include `heating_blocked_by` state changes in your automation triggers so the boiler decision reevaluates immediately whenever a block starts or clears.
 
-:::danger[Never use call_for_heat to trigger your boiler!]
-`call_for_heat` is only the **Summer Mode** outdoor-weather flag (`true` all winter long even when every room is already warm at `21 °C`!). Driving a boiler from `call_for_heat` will run your boiler 24/7 all winter. Always require **`hvac_action == 'heating'`** together with **`heating_blocked_by` being `none`**.
-:::
+> [!CAUTION]
+> **Never use call_for_heat to trigger your boiler!**
+>
+> `call_for_heat` is only the **Summer Mode** outdoor-weather flag (`true` all winter long even when every room is already warm at `21 °C`!). Driving a boiler from `call_for_heat` will run your boiler 24/7 all winter. Always require **`hvac_action == 'heating'`** together with **`heating_blocked_by` being `none`**.
 
 ### Example A: Driving a central `climate` wall thermostat
 
@@ -107,4 +108,4 @@ actions:
 
 ## A note on weather-compensated flow temperature
 
-Better Thermostat does not modulate boiler flow temperature. If your heat pump or condensing boiler adjusts its supply water temperature automatically, keep it on a **slow outdoor weather-compensation curve** rather than fast indoor feedback: rapid flow-temperature swings disturb every room loop simultaneously and cause hunting. For room-to-room heat distribution, see **[Virtual hydraulic balancing](/deep-explanations/hydraulic-balance/)**.
+Better Thermostat does not modulate boiler flow temperature. If your heat pump or condensing boiler adjusts its supply water temperature automatically, keep it on a **slow outdoor weather-compensation curve** rather than fast indoor feedback: rapid flow-temperature swings disturb every room loop simultaneously and cause hunting. For room-to-room heat distribution, see **[Virtual hydraulic balancing](hydraulic-balance.md)**.

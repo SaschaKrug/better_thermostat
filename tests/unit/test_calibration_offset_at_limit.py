@@ -116,7 +116,7 @@ def test_an_offset_at_its_limit_for_the_window_is_reported_once(bt, registry, ca
     assert issue["issue_id"] == _ISSUE_ID
     assert issue["translation_key"] == "calibration_offset_at_limit"
     assert issue["learn_more_url"] == (
-        "https://better-thermostat.org/faq/calibration-offset-at-limit"
+        "https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/calibration-offset-at-limit.md"
     )
     assert issue["severity"] == registry.IssueSeverity.WARNING
     assert issue["is_persistent"] is False

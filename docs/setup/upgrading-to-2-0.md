@@ -118,7 +118,7 @@ value you set before is ignored.
 1.9 treated an unavailable window or door sensor as **open**: heating
 paused until the sensor came back. 2.0 treats it as **closed**, so the
 room keeps heating, and reports the sensor through the
-[degraded mode](/faq/degraded-mode/) repair issue.
+[degraded mode](../faq/degraded-mode.md) repair issue.
 
 If a window sensor with a flat battery used to stop your heating and you
 relied on that, keep an eye on your battery levels.
@@ -155,7 +155,7 @@ single warm reading takes hours to show.
 Summer mode also has a switch-back margin now. It starts when the outdoor
 temperature reaches the threshold and ends once it is 1 °C (1.8 °F) below
 it, for the outdoor sensor and the weather entity alike. 1.9 switched
-back at the threshold itself. See [Summer mode](/deep-explanations/summer-mode/).
+back at the threshold itself. See [Summer mode](../deep-explanations/summer-mode.md).
 
 The weather entity changes the same way. 1.9 compared its current
 temperature as it was, so a cold night resumed heating and the afternoon

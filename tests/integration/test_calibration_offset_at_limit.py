@@ -235,7 +235,7 @@ async def test_an_offset_the_head_ignores_is_reported_after_the_window(hass, fak
         assert issue.translation_placeholders is not None
         assert issue.translation_placeholders["entity"] == TRV_ID
         assert issue.learn_more_url == (
-            "https://better-thermostat.org/faq/calibration-offset-at-limit"
+            "https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/calibration-offset-at-limit.md"
         )
 
         fake_trv._attr_native_current_temperature = _HEAD_READING + _OFFSET_LIMIT

@@ -1,6 +1,6 @@
 # Notes for coding agents
 
-[CONTRIBUTING.md](CONTRIBUTING.md) is the reference. This file is the short list
+[DEVELOPMENT.md](DEVELOPMENT.md) is the reference. This file is the short list
 of what goes wrong first.
 
 Run everything through `uv`: `uv sync --frozen` once, then `uv run pytest tests`,
@@ -8,9 +8,9 @@ Run everything through `uv`: `uv sync --frozen` once, then `uv run pytest tests`
 directly picks up the wrong environment, and `-p no:homeassistant` errors the
 integration suite out.
 
-Pull requests target `develop`. `master` carries releases and takes no feature
-or fix pull requests; nothing goes onto either directly. `1.9` gets no more
-pull requests.
+Pull requests target `master` of `SaschaKrug/better_thermostat`, the only
+branch. This is an independent project: nothing is merged from or sent to the
+original repository, so pass `--repo SaschaKrug/better_thermostat` to `gh`.
 
 The Python floor is 3.14.2, inherited from Home Assistant, so the tree writes
 `except TypeError, ValueError:` without parentheses.
@@ -21,7 +21,7 @@ proposed twice and declined twice.
 
 Beyond the tests, CI holds three recorded files against the tree:
 `.blind-except-budget.json`, `.restated-contract-budget.json` and
-`.coverage-floors.json`. `CONTRIBUTING.md` says
+`.coverage-floors.json`. `DEVELOPMENT.md` says
 what each one guards. The two naming checks have no recorded file: the tree
 carries no rejected spelling from `glossary.toml` and no PEP 8 finding outside
 the exceptions `pyproject.toml` declares, and one is enough to fail either.

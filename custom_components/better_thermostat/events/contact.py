@@ -144,7 +144,7 @@ WINDOW: Final = ContactRole(
     region_of=_window_region,
     with_region=_with_window_region,
     issue_translation_key="invalid_window_state",
-    learn_more_url="https://better-thermostat.org/faq/window-sensor",
+    learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/window-sensor.md",
 )
 
 DOOR: Final = ContactRole(
@@ -156,7 +156,7 @@ DOOR: Final = ContactRole(
     region_of=_door_region,
     with_region=_with_door_region,
     issue_translation_key="invalid_door_state",
-    learn_more_url="https://better-thermostat.org/faq/door-sensor",
+    learn_more_url="https://github.com/SaschaKrug/better_thermostat/blob/master/docs/faq/door-sensor.md",
 )
 
 

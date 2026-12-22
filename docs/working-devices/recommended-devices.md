@@ -3,7 +3,7 @@ title: Recommended TRVs, sensors & Zigbee
 description: Buying and setup guide for the best radiator valves, external room sensors, contact sensors, and Zigbee integrations for Better Thermostat 2.0.
 ---
 
-Hardware quality and how your Home Assistant integration exposes a device make a noticeable difference in comfort, motor noise, and battery life. See **[Supported devices & compatibility](/working-devices/compatibility/)** for the complete quirk matrix.
+Hardware quality and how your Home Assistant integration exposes a device make a noticeable difference in comfort, motor noise, and battery life. See **[Supported devices & compatibility](compatibility.md)** for the complete quirk matrix.
 
 ## What makes a radiator valve (TRV) shine with Better Thermostat?
 
@@ -21,7 +21,7 @@ Hardware quality and how your Home Assistant integration exposes a device make a
 - *(Note on the newer **Sonoff `TRV-ZBT` Gen2**: Better Thermostat automatically mirrors your external room sensor into it too, so `Offset Based` / external-sensor regulation works great, and it supports `Direct Valve Based` as well.)*
 
 ### 2. Shelly BLU TRV *(Best non-Zigbee Direct-Valve choice)*
-- **Why we recommend it:** Uses Bluetooth Low Energy via a **Shelly BLU Gateway Gen3** with Home Assistant's native Shelly integration. Once Shelly's internal auto-temperature mode is disabled, Better Thermostat drives the `0–100 %` valve motor directly with dedicated safety handling ([Shelly BLU setup rules](/working-devices/compatibility/#shelly-blu-trv-direct-valve-control--repair-warning)).
+- **Why we recommend it:** Uses Bluetooth Low Energy via a **Shelly BLU Gateway Gen3** with Home Assistant's native Shelly integration. Once Shelly's internal auto-temperature mode is disabled, Better Thermostat drives the `0–100 %` valve motor directly with dedicated safety handling ([Shelly BLU setup rules](compatibility.md#shelly-blu-trv-direct-valve-control--repair-warning)).
 - **Recommended Screen 2 setup:** `Direct Valve Based` + **`(AI) MPC v2 (QP + Kalman, experimental)`** or **`TPI Controller`**.
 
 ### 3. Eurotronic Spirit Zigbee (`SPZB0001`) / Spirit Z-Wave (`ZWA021`)
@@ -31,7 +31,7 @@ Hardware quality and how your Home Assistant integration exposes a device make a
 ### 4. HomematicIP (`HmIP-eTRV` series) & tado°
 - **Why we recommend them:** Rock-solid build quality and very quiet motors.
   - On **tado°**, use `Offset Based` or `Target Temperature Based` with **`(AI) Time Based (Default)`**, **`TPI Controller`**, or **`External Sensor Offset Only`**.
-  - On **HomematicIP / OpenCCU**, un-ignore `TEMPERATURE_OFFSET` ([setup steps](/configuration/#homematicip--openccu-enabling-offset-based-calibration)) and keep the **HomematicIP** 10-minute radio write-spacing checkbox enabled!
+  - On **HomematicIP / OpenCCU**, un-ignore `TEMPERATURE_OFFSET` ([setup steps](../Configuration/configuration.md#homematicip--openccu-enabling-offset-based-calibration)) and keep the **HomematicIP** 10-minute radio write-spacing checkbox enabled!
 
 ### 5. Budget Tuya / Saswell (`SEA801` / `SEA802` / `TS0601` / Avatto `ME167`)
 - **Why people pick them:** Inexpensive and quiet, with built-in rounding and quirk fixes in Better Thermostat.
@@ -65,7 +65,7 @@ Better Thermostat **requires** a room temperature sensor entity—setup cannot c
 ## Zigbee2MQTT vs. ZHA — Which Zigbee integration should I use?
 
 Both work with Better Thermostat, **but Zigbee2MQTT (Z2M) is strongly recommended for Zigbee TRVs**:
-- **Zigbee2MQTT** exposes `number.<trv>_local_temperature_calibration` (`Offset Based`), `number.<trv>_valve_opening_degree` (`Direct Valve Based` on TRVZB/Spirit), child locks, and external sensor registers across dozens of TRV models. *(Tip: enable **Availability** in Z2M's settings so offline room sensors trigger Better Thermostat's [Degraded mode](/faq/degraded-mode/) fallback!)*
+- **Zigbee2MQTT** exposes `number.<trv>_local_temperature_calibration` (`Offset Based`), `number.<trv>_valve_opening_degree` (`Direct Valve Based` on TRVZB/Spirit), child locks, and external sensor registers across dozens of TRV models. *(Tip: enable **Availability** in Z2M's settings so offline room sensors trigger Better Thermostat's [Degraded mode](../faq/degraded-mode.md) fallback!)*
 - **ZHA** often exposes only the base `climate` entity without offset or valve-position numbers. Better Thermostat still controls ZHA TRVs accurately by preselecting **`Target Temperature Based`**.
 
 Need a reliable Zigbee USB coordinator?

@@ -52,4 +52,4 @@ Every other preset is only a temperature. Boost also changes how the valve is dr
 
 ## Coming from the old save and restore actions
 
-The three Better Thermostat actions that set and restored a temporary target were removed in 1.8.0, and the mechanism above replaces them. [Schedule and night mode](/deep-explanations/schedule-and-night-mode/) lists each retired action next to what to call instead.
+The three Better Thermostat actions that set and restored a temporary target were removed in 1.8.0, and the mechanism above replaces them. [Schedule and night mode](../deep-explanations/schedule-and-night-mode.md) lists each retired action next to what to call instead.
