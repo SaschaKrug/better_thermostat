@@ -1542,7 +1542,10 @@ export class BtConfigurator extends LitElement {
       });
     }
 
-    const overheatingActive = calMode === '(AI) Time Based (Default)' || calMode === 'Aggressive';
+    const overheatingActive =
+      calMode === '(AI) Time Based (Default)' ||
+      calMode === 'Aggressive' ||
+      calMode === 'External Sensor Offset Only';
     screen2.push({
       field: 'Overheating protection?',
       value: 'On',

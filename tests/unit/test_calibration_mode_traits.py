@@ -15,12 +15,26 @@ def test_every_mode_has_traits():
 
 
 def test_default_is_a_pure_offset_mode():
-    """DEFAULT: no controller, no tolerance band, no post adjustments."""
+    """DEFAULT: no controller, no tolerance band, no post adjustments.
+
+    The idle overheating hook is the one exception: it stays available.
+    """
     traits = MODE_TRAITS[CalibrationMode.DEFAULT]
     assert traits.balance is None
     assert traits.uses_tolerance_band is False
     assert traits.skip_post_adjustments is True
+    assert traits.keeps_overheating_protection is True
     assert traits.adjust is None
+
+
+def test_only_default_keeps_overheating_protection_past_a_skip():
+    """No other mode runs the overheating hook while skipping post adjustments."""
+    keeping = {
+        mode
+        for mode, traits in MODE_TRAITS.items()
+        if traits.keeps_overheating_protection
+    }
+    assert keeping == {CalibrationMode.DEFAULT}
 
 
 def test_controller_modes_carry_their_balance_strategy():

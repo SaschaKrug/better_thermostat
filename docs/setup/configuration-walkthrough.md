@@ -97,7 +97,7 @@ Read **[Calibration types & algorithms](/calibration_algorithms/)** for side-by-
 
 ### 3. Hardware checkboxes *(leave at defaults unless your TRV needs them)*
 
-- **`Overheating protection?`** — Keep **On** (default). Helps close leaky valves in `(AI) Time Based` and `Aggressive` modes if residual radiator heat carries the room past `target + tolerance`.
+- **`Overheating protection?`** — Keep **On** (default). Helps close leaky valves in `(AI) Time Based`, `Aggressive` and `External Sensor Offset Only` modes if residual radiator heat carries the room past `target + tolerance`.
 - **`Use the minimum temperature instead of 'off'`** — Sends the TRV its lowest supported target temperature instead of switching it off, and treats a TRV turned to that temperature as off (the room switches off once every TRV in it is off; turning a knob while a window or door is open is kept as the new room target and applied once all windows and doors close).
 - **`If 'auto' means 'heat' for your TRV and you want to swap it`** — Enable only for TRVs where Home Assistant's `heat` mode triggers an unwanted full-open boost while `auto` is normal regulation.
 - **`If your thermostat has no own maintenance mode, you can use this one`** — Periodically exercises the valve pin so lime scale doesn't seize it over the summer.
