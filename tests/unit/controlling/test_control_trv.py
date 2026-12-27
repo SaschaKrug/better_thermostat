@@ -6206,3 +6206,29 @@ class TestSetpointHold:
             await self._cycle(mock_self, target, written)
             mock_self.clock.advance(MIN_WRITE_INTERVAL_S + 1)
         assert written == [23.0, 23.5, 22.5]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("calibration_mode", "converted", "expected"),
+        [
+            ("default", 24.0, 24.0),
+            # No lead yet and no reading to estimate it from.
+            ("default", None, 22.0),
+            # Only a steady setpoint outlasts the readings it was learned from.
+            ("tpi_calibration", 24.0, 22.0),
+        ],
+    )
+    async def test_a_steady_setpoint_outlasts_a_lost_temperature(
+        self, calibration_mode, converted, expected
+    ):
+        """With no temperature left the TRV stays on target plus lead."""
+        mock_self = self._room()
+        mock_self.real_trvs[self.TRV].advanced.update(
+            calibration="target_temp_based", calibration_mode=calibration_mode
+        )
+        mock_self.kernel_state = replace(
+            mock_self.kernel_state, control_mode=ControlModeState(mode=ControlMode.HOLD)
+        )
+        written: list[float] = []
+        await self._cycle(mock_self, converted, written)
+        assert written == [expected]
