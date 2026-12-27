@@ -248,6 +248,7 @@ The *PID Auto Tune* switch and the values you set apply to the TRV at every targ
 
 - **In plain English:** Pure 1-to-1 thermometer correction—nothing more. If your room sensor reads `19.0 °C` and the TRV reads `23.0 °C`, Better Thermostat tells the TRV *"the temperature is `4.0 °C` lower than you think"* and leaves 100 % of the heating decisions to the TRV's own built-in firmware.
 - **Key difference from every other mode:** `External Sensor Offset Only` applies **no tolerance band**, **no boost** and **no learning**. It does keep the **`Overheating protection?` hook**: once Better Thermostat is `idle` and residual radiator heat carries the room past `target + tolerance`, the `8×` closing push applies, so a TRV whose own sensor reads warm near the radiator does not hold its valve partly open for hours. Every meaningful room-sensor update refreshes the offset/setpoint mapping directly.
+- **With `Hold the setpoint while the change is noise`:** on the `Target Temperature Based` channel the TRV stays on one setpoint for days instead of following every reading. See [the option](configuration.md) for how it is corrected.
 - **Best for:** Premium TRVs (such as tado° or modern Danfoss Ally valves) whose built-in internal PID controller you already love, when all you want is to replace their biased radiator-side thermometer with your room sensor plus Better Thermostat's window pause, Summer Mode, and presets.
 
 ---

@@ -96,6 +96,11 @@ from custom_components.better_thermostat.utils.helpers import (
     round_by_step,
 )
 from custom_components.better_thermostat.utils.state_manager import MpcV2ReidData
+from custom_components.better_thermostat.utils.steady_setpoint import (
+    estimate_setpoint_lead,
+    observe_drift,
+    uses_steady_setpoint,
+)
 from custom_components.better_thermostat.utils.telemetry import (
     HeatingPowerBalance,
     MpcBalance,
@@ -1570,6 +1575,74 @@ def calculate_calibration_local(self: BetterThermostat, entity_id: str) -> float
     return _new_trv_calibration
 
 
+def _steady_setpoint(self: BetterThermostat, entity_id: str) -> float | None:
+    """Return the setpoint of a TRV kept steady: the target plus its lead.
+
+    The TRV's own reading is needed only for the first estimate of the lead,
+    so neither a warming radiator nor a lost room sensor moves the setpoint.
+    """
+    trv = self.real_trvs[entity_id]
+    target = self.heat_target_temperature
+    room_temperature = self.room_temperature
+    trv_temperature = convert_to_float(
+        trv.current_temperature, self.device_name, "_steady_setpoint()"
+    )
+    step = normalize_step(trv.target_temp_step)
+    observable = (
+        room_temperature is not None
+        and self.kernel_state.control_mode.mode == ControlMode.OPTIMAL
+    )
+
+    state = self.state_mgr.get_steady(str(StateKey(resolve_unique_id(self), entity_id)))
+    if state.setpoint_lead is None:
+        if trv_temperature is None:
+            return None
+        state.setpoint_lead = estimate_setpoint_lead(
+            room_temperature=room_temperature if observable else None,
+            trv_temperature=trv_temperature,
+            step=step,
+        )
+        changed = True
+    else:
+        changed = room_temperature is not None and observe_drift(
+            state,
+            now=self.clock.monotonic(),
+            room_temperature=room_temperature,
+            target=target,
+            trv_temperature=trv_temperature,
+            step=step,
+            airing=self.contact_sensed_open,
+            observable=observable
+            and self.call_for_heat
+            and self.bt_hvac_mode != HVACMode.OFF
+            and self.hvac_action != HVACAction.COOLING
+            and not self.learning_held,
+        )
+    if changed:
+        _LOGGER.debug(
+            "better_thermostat %s: %s - steady setpoint lead is now %s K "
+            "(room: %s, target: %s, trv_temp: %s)",
+            self.device_name,
+            entity_id,
+            state.setpoint_lead,
+            room_temperature,
+            target,
+            trv_temperature,
+        )
+        self.state_mgr.mark_dirty()
+        self.schedule_save_state()
+
+    return round_by_step(
+        target + state.setpoint_lead,
+        published_setpoint_grid(
+            step,
+            self.hass.states.get(entity_id),
+            self.hass.config.units.temperature_unit,
+        ),
+        Rounding.nearest,
+    )
+
+
 def calculate_calibration_setpoint(
     self: BetterThermostat, entity_id: str
 ) -> float | None:
@@ -1594,6 +1667,9 @@ def calculate_calibration_setpoint(
 
     def _convert_to_float(value: str | int | float | None) -> float | None:
         return convert_to_float(value, self.device_name, _context)
+
+    if uses_steady_setpoint(self.real_trvs[entity_id].advanced):
+        return _steady_setpoint(self, entity_id)
 
     traits = _traits_for(
         configured_calibration_mode(self.real_trvs[entity_id].advanced)

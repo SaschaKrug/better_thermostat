@@ -6193,3 +6193,16 @@ class TestSetpointHold:
         mock_self.clock.advance(MIN_WRITE_INTERVAL_S + 1)
         await self._cycle(mock_self, 23.0, written)
         assert written == [23.0, 24.0, 23.0]
+
+    @pytest.mark.asyncio
+    async def test_a_steady_setpoint_is_written_as_it_is(self):
+        """Its setpoint carries no noise: neither held back nor lowered."""
+        mock_self = self._room()
+        mock_self.real_trvs[self.TRV].advanced.update(
+            calibration="target_temp_based", calibration_mode="default"
+        )
+        written: list[float] = []
+        for target in (23.0, 23.5, 22.5):
+            await self._cycle(mock_self, target, written)
+            mock_self.clock.advance(MIN_WRITE_INTERVAL_S + 1)
+        assert written == [23.0, 23.5, 22.5]

@@ -1333,7 +1333,9 @@ class TestDroppedStoredValuesAreReported:
 
         assert any(field in message for message in _warnings(caplog)), _warnings(caplog)
 
-    @pytest.mark.parametrize("section", ["mpc", "mpc_v2", "mpc_v2_reid", "pid", "tpi"])
+    @pytest.mark.parametrize(
+        "section", ["mpc", "mpc_v2", "mpc_v2_reid", "pid", "tpi", "steady"]
+    )
     def test_a_misshapen_entry_is_named(self, caplog, section):
         """An entry that is not a mapping is dropped and reported with its key."""
         raw = {"version": 1, section: {"room_key": "not_a_dict"}}
@@ -1347,7 +1349,8 @@ class TestDroppedStoredValuesAreReported:
         ), _warnings(caplog)
 
     @pytest.mark.parametrize(
-        "section", ["mpc", "mpc_v2", "mpc_v2_reid", "pid", "tpi", "thermal", "filters"]
+        "section",
+        ["mpc", "mpc_v2", "mpc_v2_reid", "pid", "tpi", "steady", "thermal", "filters"],
     )
     def test_a_misshapen_section_is_named(self, caplog, section):
         """A whole section of the wrong shape is dropped and reported by name."""
