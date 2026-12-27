@@ -47,9 +47,11 @@ from custom_components.better_thermostat.utils.state_manager import (
     write_mpc_v2_reid,
     write_mpc_v2_state,
     write_pid_state,
+    write_steady_state,
     write_thermal,
     write_tpi_state,
 )
+from custom_components.better_thermostat.utils.steady_setpoint import SteadyState
 from custom_components.better_thermostat.utils.stored_state import (
     StoredFilterState,
     StoredMpcState,
@@ -57,6 +59,7 @@ from custom_components.better_thermostat.utils.stored_state import (
     StoredMpcV2State,
     StoredPidState,
     StoredRuntimeState,
+    StoredSteadyState,
     StoredThermalStats,
     StoredTpiState,
 )
@@ -188,6 +191,10 @@ def _populated_state() -> RuntimeState:
             "bt:full": TpiState(last_percent=60.0, last_update_ts=1700000015.0),
             "bt:defaults": TpiState(),
         },
+        steady={
+            "bt:full": SteadyState(setpoint_lead=2.5),
+            "bt:defaults": SteadyState(),
+        },
         thermal=ThermalStats(heating_power=0.0123, heat_loss_rate=0.0045),
         filters=FilterState(
             room_temperature_ema=20.7,
@@ -285,6 +292,7 @@ _WRITERS: list[tuple[Callable[[], Mapping[str, object]], type]] = [
     (lambda: write_mpc_v2_reid(MpcV2ReidData()), StoredMpcV2Reid),
     (lambda: write_pid_state(PIDState()), StoredPidState),
     (lambda: write_tpi_state(TpiState()), StoredTpiState),
+    (lambda: write_steady_state(SteadyState()), StoredSteadyState),
     (lambda: write_thermal(ThermalStats()), StoredThermalStats),
     (lambda: write_filters(FilterState()), StoredFilterState),
     (lambda: _serialize(RuntimeState()), StoredRuntimeState),

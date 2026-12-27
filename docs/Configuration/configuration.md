@@ -174,6 +174,12 @@ Chooses one of the **8 control algorithms**—see **[Calibration types & algorit
   - **After airing**, a lower setpoint waits up to **5 minutes** while the room is idle. If the room starts heating in that time, only the heating setpoint is written.
   - **While the room is heating**, the setpoint follows the controller in the direction it last moved and reverses only once the new value is at least **2 K** away from the one the TRV has.
   - Writes the hold lets through keep at least **15 minutes** apart; a write inside that time is deferred, not dropped.
+- **With `External Sensor Offset Only`:** on the `Target Temperature Based` channel the rules above do not apply. The TRV is kept on **one steady setpoint** instead: the room's target plus a learned lead, because a TRV near the radiator reads warmer than the room.
+  - The TRV opens and closes its valve by itself around that setpoint. Its own reading no longer moves the setpoint, and neither does a lost room sensor.
+  - The lead moves by **0.5 K** when the room's average over **6 hours** is more than **0.4 K** off the target (by 1 K from 0.8 K on), and then settles for 6 hours. It is kept across restarts.
+  - **After airing** the setpoint stays where it is: no extra heating. The room warms up more slowly than with a raised setpoint, and drift is not counted until it is back where it was (at most 8 hours).
+  - `Overheating protection?` has no effect here: the TRV closes on its own reading.
+  - A setpoint turned on a TRV with `Child Lock` on is written back within a minute.
 - **Never held:** a first write that lowers the setpoint or heats, a change of the target temperature or mode, the switch between heating and not heating, and safety-relevant writes (frost protection, an open window or door, a room switched off).
 - **When to turn it on:** for TRVs that wake their display or radio for every write, such as the **Eve Thermo**, and for battery-powered TRVs in general. The room may swing a little more within the tolerance, because small corrections are left to the TRV's own controller.
 

@@ -114,6 +114,10 @@ StoredTpiState = TypedDict(  # noqa: UP013
     "StoredTpiState", {"last_percent": float | None, "last_update_ts": float}
 )
 
+StoredSteadyState = TypedDict(  # noqa: UP013
+    "StoredSteadyState", {"setpoint_lead": float | None}
+)
+
 StoredThermalStats = TypedDict(  # noqa: UP013
     "StoredThermalStats",
     {"heating_power": float | None, "heat_loss_rate": float | None},
@@ -137,6 +141,7 @@ StoredRuntimeState = TypedDict(  # noqa: UP013
         "mpc_v2_reid": dict[str, StoredMpcV2Reid],
         "pid": dict[str, StoredPidState],
         "tpi": dict[str, StoredTpiState],
+        "steady": dict[str, StoredSteadyState],
         "thermal": StoredThermalStats,
         "filters": StoredFilterState,
     },

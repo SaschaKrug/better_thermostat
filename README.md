@@ -77,6 +77,8 @@ Built-in quirk fixes are included for 15+ popular models (`TRVZB`, `TRV-ZBT`, `S
 ## Changes from the original
 
 - Optional setpoint hold against noise-driven TRV writes (`setpoint_hold`).
+  With `External Sensor Offset Only` it keeps the TRV on one steady setpoint and
+  corrects it only when the room drifts for hours.
 - Overheating protection also in the `External Sensor Offset Only` mode.
 
 ## Development

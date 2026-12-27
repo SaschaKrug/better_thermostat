@@ -150,6 +150,9 @@ from custom_components.better_thermostat.utils.setpoint_hold import (
     setpoint_hold_verdict,
 )
 from custom_components.better_thermostat.utils.snapshot import build_snapshot
+from custom_components.better_thermostat.utils.steady_setpoint import (
+    uses_steady_setpoint,
+)
 from custom_components.better_thermostat.utils.stored_values import finite_or_none
 from custom_components.better_thermostat.utils.watcher import (
     UNAVAILABLE_OR_UNKNOWN_STATES,
@@ -3515,10 +3518,15 @@ def _setpoint_hold_verdict(
 ) -> HoldVerdict:
     """Ask the setpoint hold whether this TRV's setpoint change goes out.
 
-    A TRV without the hold, and a safety-relevant write, always write.
+    A TRV without the hold, and a safety-relevant write, always write. So does
+    one kept on a steady setpoint, whose setpoint carries no noise to hold back.
     """
     trv = self.real_trvs[entity_id]
-    if safety_relevant or not advanced_flag(trv.advanced, CONF_SETPOINT_HOLD):
+    if (
+        safety_relevant
+        or not advanced_flag(trv.advanced, CONF_SETPOINT_HOLD)
+        or uses_steady_setpoint(trv.advanced)
+    ):
         return SETPOINT_HOLD_WRITE
     last_write = trv.last_write_monotonic.get("setpoint")
     commanded = trv.commanded_setpoint

@@ -61,6 +61,7 @@ from custom_components.better_thermostat.utils.state_manager import (
     _deserialize,
     _serialize,
 )
+from custom_components.better_thermostat.utils.steady_setpoint import SteadyState
 
 MONOTONIC = "monotonic"
 WALL = "wall"
@@ -119,6 +120,7 @@ def test_every_persisted_state_class_is_known():
     assert _persisted_state_classes() == {
         PIDState,
         TpiState,
+        SteadyState,
         MpcState,
         MpcV2StateData,
         ControllerSnapshot,

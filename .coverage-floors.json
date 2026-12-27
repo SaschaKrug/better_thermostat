@@ -119,6 +119,7 @@
   "custom_components/better_thermostat/utils/setpoint_hold.py": 100.0,
   "custom_components/better_thermostat/utils/snapshot.py": 100.0,
   "custom_components/better_thermostat/utils/state_manager.py": 97.6,
+  "custom_components/better_thermostat/utils/steady_setpoint.py": 100.0,
   "custom_components/better_thermostat/utils/stored_state.py": 100.0,
   "custom_components/better_thermostat/utils/stored_values.py": 100.0,
   "custom_components/better_thermostat/utils/telemetry.py": 97.1,

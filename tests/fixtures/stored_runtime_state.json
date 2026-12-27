@@ -223,6 +223,14 @@
       "last_update_ts": 0.0
     }
   },
+  "steady": {
+    "bt:full": {
+      "setpoint_lead": 2.5
+    },
+    "bt:defaults": {
+      "setpoint_lead": null
+    }
+  },
   "thermal": {
     "heating_power": 0.0123,
     "heat_loss_rate": 0.0045

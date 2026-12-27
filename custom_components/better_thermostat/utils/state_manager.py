@@ -76,6 +76,7 @@ from .const import (
     MIN_HEAT_LOSS,
     MIN_HEATING_POWER,
 )
+from .steady_setpoint import SteadyState
 from .stored_state import (
     StoredFilterState,
     StoredMpcState,
@@ -83,6 +84,7 @@ from .stored_state import (
     StoredMpcV2State,
     StoredPidState,
     StoredRuntimeState,
+    StoredSteadyState,
     StoredThermalStats,
     StoredTpiState,
 )
@@ -220,6 +222,7 @@ class RuntimeState:
     mpc_v2_reid: dict[str, MpcV2ReidData] = field(default_factory=dict)
     pid: dict[str, PIDState] = field(default_factory=dict)
     tpi: dict[str, TpiState] = field(default_factory=dict)
+    steady: dict[str, SteadyState] = field(default_factory=dict)
     thermal: ThermalStats = field(default_factory=ThermalStats)
     filters: FilterState = field(default_factory=FilterState)
     # Learned preset temperatures are user input and live in the preset
@@ -230,7 +233,7 @@ class RuntimeState:
 # The sections of the store: one per controller, keyed by state key, and the
 # two unkeyed sections of entity-held values.
 type StoreSection = Literal[
-    "mpc", "mpc_v2", "mpc_v2_reid", "pid", "tpi", "thermal", "filters"
+    "mpc", "mpc_v2", "mpc_v2_reid", "pid", "tpi", "steady", "thermal", "filters"
 ]
 
 # Serialization helpers
@@ -399,6 +402,11 @@ def write_tpi_state(state: TpiState) -> StoredTpiState:
     return {"last_percent": state.last_percent, "last_update_ts": state.last_update_ts}
 
 
+def write_steady_state(state: SteadyState) -> StoredSteadyState:
+    """Return the stored form of one steady setpoint lead."""
+    return {"setpoint_lead": state.setpoint_lead}
+
+
 def write_thermal(stats: ThermalStats) -> StoredThermalStats:
     """Return the stored form of the learned thermal characteristics."""
     return {
@@ -431,6 +439,9 @@ def _serialize(state: RuntimeState) -> StoredRuntimeState:
         },
         "pid": {key: write_pid_state(pid) for key, pid in state.pid.items()},
         "tpi": {key: write_tpi_state(tpi) for key, tpi in state.tpi.items()},
+        "steady": {
+            key: write_steady_state(steady) for key, steady in state.steady.items()
+        },
         "thermal": write_thermal(state.thermal),
         "filters": write_filters(state.filters),
     }
@@ -1147,6 +1158,23 @@ def deserialize_tpi(
         return TpiState()
 
 
+def deserialize_steady(
+    raw: Mapping[str, object],
+    *,
+    key: str | None = None,
+    poisoned: list[str] | None = None,
+) -> SteadyState:
+    """Deserialize a steady setpoint lead; a non-finite one is estimated anew."""
+    read = _StoredEntryReader(raw, "steady", key)
+    try:
+        return SteadyState(
+            setpoint_lead=read.optional("setpoint_lead", _finite_or_poison, None)
+        )
+    except _PoisonedStateError as error:
+        _discard_poisoned_entry(error, "steady", key, poisoned)
+        return SteadyState()
+
+
 def _stored_section(
     raw: Mapping[str, object], section: StoreSection, poisoned: list[str]
 ) -> Mapping[str, object]:
@@ -1247,6 +1275,9 @@ def _deserialize(
 
     for key, entry in _stored_entries(raw, "tpi", poisoned):
         state.tpi[key] = deserialize_tpi(entry, key=key, poisoned=poisoned)
+
+    for key, entry in _stored_entries(raw, "steady", poisoned):
+        state.steady[key] = deserialize_steady(entry, key=key, poisoned=poisoned)
 
     thermal_raw = _stored_section(raw, "thermal", poisoned)
     state.thermal = ThermalStats(
@@ -1622,6 +1653,13 @@ class StateManager:
         self._state.tpi[key] = tpi
         self._dirty = True
 
+    def get_steady(self, key: str) -> SteadyState:
+        """Get or create the steady setpoint state for a key."""
+        if key not in self._state.steady:
+            self._state.steady[key] = SteadyState()
+            self._dirty = True
+        return self._state.steady[key]
+
     def move_thermostat(self, old_entity_id: str, new_entity_id: str) -> int:
         """Key what was learned for ``old_entity_id`` under ``new_entity_id``.
 
@@ -1646,6 +1684,7 @@ class StateManager:
             + move(self._state.mpc_v2_reid)
             + move(self._state.pid)
             + move(self._state.tpi)
+            + move(self._state.steady)
             + move(self._mpc_v2_live)
             + move(self._mpc_v2_reid_live)
         )
@@ -1683,6 +1722,7 @@ class StateManager:
             + forget(self._state.mpc_v2_reid)
             + forget(self._state.pid)
             + forget(self._state.tpi)
+            + forget(self._state.steady)
             + forget(self._mpc_v2_live)
             + forget(self._mpc_v2_reid_live)
         )
