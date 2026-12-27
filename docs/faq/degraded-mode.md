@@ -31,6 +31,10 @@ quality steps down a ladder, one rung at a time:
    and the TRVs keep their last commanded state. Frost protection stays
    enforced on every write.
 
+A TRV on a [steady setpoint](../Configuration/configuration.md) keeps the
+target plus its learned lead on every rung. Only the correction pauses until
+the room sensor is back.
+
 For a device using its valve as the only actuator, such as a Shelly BLU
 TRV under Direct Valve Based control, HOLD requests a fixed emergency
 opening of 25% because its own thermostat cannot take over. This

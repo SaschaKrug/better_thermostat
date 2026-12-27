@@ -2858,9 +2858,13 @@ async def control_trv(
             # diverges, and the safety hull enforces the frost floor. Mode
             # suppression (OFF / window) below stays active. An OFF intent
             # carries no target: the remap's setpoint stands, which for a
-            # TRV without an OFF mode is its minimum.
+            # TRV without an OFF mode is its minimum. A steady setpoint
+            # stands as well: its lead was learned before the temperatures
+            # were lost, and the raw target would leave the room colder.
             if self.kernel_state.control_mode.mode == ControlMode.HOLD:
-                if trv_desired.hvac_mode != HVACMode.OFF:
+                if trv_desired.hvac_mode != HVACMode.OFF and not (
+                    _temperature is not None and uses_steady_setpoint(_advanced)
+                ):
                     _LOGGER.debug(
                         "better_thermostat %s: control mode HOLD - locking %s on "
                         "the last known target %s",
